@@ -1,0 +1,65 @@
+package com.example.hrtool.model;
+
+
+import com.example.hrtool.model.enums.Degree;
+import com.example.hrtool.model.enums.Gender;
+import com.example.hrtool.model.enums.Status;
+import com.example.hrtool.model.enums.SubStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.util.Set;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class EmployeeProfile {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String firstName;
+    private String lastName;
+
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
+    private LocalDate birthDate;
+    private String residence;
+    private String phonePrivate;
+
+    @Enumerated(EnumType.STRING)
+    private Degree degree;
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    @Enumerated(EnumType.STRING)
+    private SubStatus subStatus;
+
+    @ManyToOne
+    private Department department;
+
+    @ManyToOne
+    private Location location;
+
+    @ManyToOne
+    private SystemUser createdBy;
+
+    @ManyToOne
+    @JoinColumn(name = "position_id")
+    private Position position;
+
+    @ManyToMany
+    @JoinTable(
+            name = "employee_certifications",
+            joinColumns = @JoinColumn(name = "employee_id"),
+            inverseJoinColumns = @JoinColumn(name = "certification_id")
+    )
+    private Set<Certification> certifications;
+
+}
+

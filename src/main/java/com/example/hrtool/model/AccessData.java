@@ -1,15 +1,20 @@
 package com.example.hrtool.model;
 
 import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class AccessData {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    private Person person;
+    @OneToOne
+    private EmployeeProfile employee;
 
     private String nameAbbreviation;
     private String personnelNumber;
@@ -17,3 +22,4 @@ public class AccessData {
     private String email;
     private String businessPhone;
 }
+

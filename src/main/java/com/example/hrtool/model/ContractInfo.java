@@ -1,24 +1,36 @@
 package com.example.hrtool.model;
 
+import com.example.hrtool.model.enums.*;
 import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ContractInfo {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    private Person person;
+    @OneToOne
+    private EmployeeProfile employee;
 
-    private String contractType;
-    private String paymentType;
-    private boolean probation;
+    @Enumerated(EnumType.STRING)
+    private Vertragstyp contractType;
+
+    @Enumerated(EnumType.STRING)
+    private Vertragsart paymentType;
+
+    @Enumerated(EnumType.STRING)
+    private Probezeit probation;
 
     @Column(columnDefinition = "jsonb")
     private String salaryMatrix;
 
     private Integer workingHoursPerWeek;
-    private Integer workingDaysPerWeek;
-}
 
+    @Enumerated(EnumType.STRING)
+    private WorkDays workingDaysPerWeek;
+}

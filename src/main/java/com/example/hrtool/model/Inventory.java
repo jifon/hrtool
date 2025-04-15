@@ -1,17 +1,24 @@
 package com.example.hrtool.model;
 
+import com.example.hrtool.model.enums.CommunicationType;
 import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Inventory {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    private Person person;
+    @OneToOne
+    private EmployeeProfile employee;
 
-    private String communication;
+    @Enumerated(EnumType.STRING)
+    private CommunicationType communication;
 
     @Column(columnDefinition = "jsonb")
     private String hardware;
@@ -19,3 +26,4 @@ public class Inventory {
     @Column(columnDefinition = "jsonb")
     private String software;
 }
+
