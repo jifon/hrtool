@@ -22,6 +22,9 @@ public class SystemUser {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @Column(nullable = false)
+    private String password;
+
     private boolean active;
 
     public enum Role {
