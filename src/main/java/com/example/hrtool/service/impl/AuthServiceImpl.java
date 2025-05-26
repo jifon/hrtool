@@ -37,7 +37,7 @@ public class AuthServiceImpl implements AuthService {
         repository.save(user);
 
         String token = jwtService.generateToken(toUserDetails(user));
-        return new AuthResponse(token);
+        return new AuthResponse(token, user.getFullName(), user.getRole().toString() );
     }
 
     @Override
@@ -51,7 +51,7 @@ public class AuthServiceImpl implements AuthService {
 
         SystemUser user = repository.findByEmail(request.getEmail()).orElseThrow();
         String token = jwtService.generateToken(toUserDetails(user));
-        return new AuthResponse(token);
+        return new AuthResponse(token, user.getFullName(), user.getRole().toString());
     }
 
     @Override

@@ -1,26 +1,54 @@
 package com.example.hrtool.dto;
 
 
-import com.example.hrtool.model.enums.*;
 import lombok.Data;
-import java.time.LocalDate;
+
 import java.util.List;
 
 @Data
 public class EmployeeProfileDto {
+
+    // Persönliche Daten
     private Long id;
     private String firstName;
     private String lastName;
+    private String email;
+    private String nameAbbreviation;
     private String gender;
     private String birthDate;
     private String residence;
     private String phonePrivate;
     private String degree;
+
+    // Betriebliche Daten
     private String status;
     private String subStatus;
     private Long departmentId;
     private Long locationId;
     private Long createdById;
+
+    // Qualifizierende Daten
     private Long positionId;
     private List<Long> certificationIds;
+
+    // Kaufmännische Daten
+    private String contractType;
+    private String paymentType;
+    private String probation;
+    private String salaryMatrix; // JSON как строка
+    private Integer workingHoursPerWeek;
+    private String workingDaysPerWeek;
+
+    // Inventardaten
+    private String communication;
+    private String hardware; // JSON как строка
+    private String software; // JSON как строка
+
+    // Zugangsdaten
+    //private String nameAbbreviation;
+    private String personnelNumber;
+    private String sapNumber;
+    //private String email;
+    private String businessPhone;
 }
+

@@ -3,11 +3,13 @@ package com.example.hrtool.mapper;
 
 import com.example.hrtool.dto.EmployeeProfileDto;
 import com.example.hrtool.model.*;
+import com.example.hrtool.model.enums.Degree;
+import com.example.hrtool.model.enums.Gender;
+import com.example.hrtool.model.enums.Status;
 import com.example.hrtool.model.enums.SubStatus;
 import org.mapstruct.Mapper;
-import org.springframework.web.bind.annotation.Mapping;
 
-import java.util.List;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,6 +31,7 @@ public interface EmployeeProfileMapper {
         dto.setDepartmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null);
         dto.setLocationId(entity.getLocation() != null ? entity.getLocation().getId() : null);
         dto.setPositionId(entity.getPosition() != null ? entity.getPosition().getId() : null);
+        dto.setCreatedById(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null);
         dto.setCertificationIds(entity.getCertifications() != null
                 ? entity.getCertifications().stream().map(Certification::getId).collect(Collectors.toList())
                 : null);
@@ -43,22 +46,40 @@ public interface EmployeeProfileMapper {
             Set<Certification> certifications
     ) {
         EmployeeProfile entity = new EmployeeProfile();
+
         entity.setId(dto.getId());
+
         entity.setFirstName(dto.getFirstName());
         entity.setLastName(dto.getLastName());
-        entity.setGender(Enum.valueOf(com.example.hrtool.model.enums.Gender.class, dto.getGender()));
-        entity.setBirthDate(java.time.LocalDate.parse(dto.getBirthDate()));
+
+        if (dto.getGender() != null) {
+            entity.setGender(Enum.valueOf(Gender.class, dto.getGender()));
+        }
+
+        if (dto.getBirthDate() != null) {
+            entity.setBirthDate(LocalDate.parse(dto.getBirthDate()));
+        }
+
         entity.setResidence(dto.getResidence());
         entity.setPhonePrivate(dto.getPhonePrivate());
-        entity.setDegree(Enum.valueOf(com.example.hrtool.model.enums.Degree.class, dto.getDegree()));
-        entity.setStatus(Enum.valueOf(com.example.hrtool.model.enums.Status.class, dto.getStatus()));
-        entity.setSubStatus(dto.getSubStatus() != null
-                ? Enum.valueOf(com.example.hrtool.model.enums.SubStatus.class, dto.getSubStatus())
-                : null);
+
+        if (dto.getDegree() != null) {
+            entity.setDegree(Enum.valueOf(Degree.class, dto.getDegree()));
+        }
+
+        if (dto.getStatus() != null) {
+            entity.setStatus(Enum.valueOf(Status.class, dto.getStatus()));
+        }
+
+        if (dto.getSubStatus() != null) {
+            entity.setSubStatus(Enum.valueOf(SubStatus.class, dto.getSubStatus()));
+        }
+
         entity.setDepartment(department);
         entity.setLocation(location);
         entity.setPosition(position);
         entity.setCertifications(certifications);
+
         return entity;
     }
 }

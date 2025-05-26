@@ -23,6 +23,10 @@ public class EmployeeProfileController {
     public BaseResponse<EmployeeProfileDto> get(@PathVariable Long id) {
         return new BaseResponse<>(true, "OK", service.getById(id));
     }
+//    @GetMapping("personal/{id}")
+//    public BaseResponse<EmployeeProfileDto> getPersonalData(@PathVariable Long id) {
+//        return new BaseResponse<>(true, "OK", service.getPersonalDataById(id));
+//    }
 
     @PostMapping
     public BaseResponse<EmployeeProfileDto> create(@RequestBody EmployeeProfileDto dto) {
@@ -47,5 +51,4 @@ public class EmployeeProfileController {
         return new BaseResponse<>(true, "OK", service.filter(status, role, name));
     }
 
-//    GET /api/employees?status=Mitarbeiter&role=HR&name=Max — фильтрация по статусу, роли, имени и степени заполнения
 }

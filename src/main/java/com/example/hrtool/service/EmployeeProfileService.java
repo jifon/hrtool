@@ -10,4 +10,6 @@ public interface EmployeeProfileService {
     EmployeeProfileDto update(Long id, EmployeeProfileDto dto);
     void delete(Long id);
     List<EmployeeProfileDto> filter(String status, String role, String name);
+
+    //   EmployeeProfileDto getPersonalDataById(Long id);
 }

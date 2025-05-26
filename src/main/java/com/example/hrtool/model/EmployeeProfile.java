@@ -18,11 +18,15 @@ import java.util.Set;
 public class EmployeeProfile {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(nullable = false, updatable = false)
     private Long id;
 
     private String firstName;
     private String lastName;
+
+    private String email;
+    private String nameAbbreviation;
 
     @Enumerated(EnumType.STRING)
     private Gender gender;

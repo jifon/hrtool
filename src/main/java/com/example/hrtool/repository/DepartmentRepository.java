@@ -4,4 +4,10 @@ package com.example.hrtool.repository;
 import com.example.hrtool.model.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface DepartmentRepository extends JpaRepository<Department, Long> {}
+import java.util.Optional;
+
+public interface DepartmentRepository extends JpaRepository<Department, Long> {
+    Optional<Department> findDepartmentById(Long id);
+}
+
+

@@ -10,8 +10,12 @@ import lombok.*;
 public class Position {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(nullable = false, updatable = false)
     private Long id;
     private String name;
+
+    public Position(Long positionId) {
+        this.id = positionId;}
 }
 

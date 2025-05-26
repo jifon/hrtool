@@ -10,9 +10,11 @@ import lombok.*;
 public class AccessData {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(nullable = false, updatable = false)
     private Long id;
 
+    private String businessPhone;
     @OneToOne
     private EmployeeProfile employee;
 
@@ -20,6 +22,5 @@ public class AccessData {
     private String personnelNumber;
     private String sapNumber;
     private String email;
-    private String businessPhone;
 }
 

@@ -10,8 +10,11 @@ import lombok.*;
 public class Department {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(nullable = false, updatable = false)
     private Long id;
-
     private String name;
+
+    public Department(Long departmentId) {
+        this.id = departmentId;}
 }

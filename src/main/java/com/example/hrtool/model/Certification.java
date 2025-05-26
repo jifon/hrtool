@@ -10,7 +10,11 @@ import lombok.*;
 public class Certification {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(nullable = false, updatable = false)
     private Long id;
     private String name;
+
+    public Certification(Long aLong) {
+        this.id = aLong;}
 }

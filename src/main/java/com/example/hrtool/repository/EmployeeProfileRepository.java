@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile, Long> {
 
@@ -16,5 +17,6 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
                                  @Param("role") String role,
                                  @Param("name") String name);
 
+    Optional<EmployeeProfile> findEmployeeProfileById(Long id);
 }
 
