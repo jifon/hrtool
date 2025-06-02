@@ -3,6 +3,7 @@ package com.example.hrtool.dto;
 
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -19,6 +20,7 @@ public class EmployeeProfileDto {
     private String residence;
     private String phonePrivate;
     private String degree;
+    private String linkedinUrl;
 
     // Betriebliche Daten
     private String status;
@@ -50,5 +52,12 @@ public class EmployeeProfileDto {
     private String sapNumber;
     //private String email;
     private String businessPhone;
+
+    private String postalCode;
+    private String street;
+    private String houseNumber;
+
+    private LocalDate startDate;
+
 }
 

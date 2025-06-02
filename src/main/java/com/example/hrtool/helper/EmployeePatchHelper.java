@@ -37,6 +37,11 @@ public class EmployeePatchHelper {
         if (dto.getStatus() != null) entity.setStatus(Status.valueOf(dto.getStatus()));
         if (dto.getSubStatus() != null) entity.setSubStatus(SubStatus.valueOf(dto.getSubStatus()));
 
+        if (dto.getPostalCode() != null) entity.setPostalCode(dto.getPostalCode());
+        if (dto.getStreet() != null) entity.setStreet(dto.getStreet());
+        if (dto.getHouseNumber() != null) entity.setHouseNumber(dto.getHouseNumber());
+        if (dto.getStartDate() != null) entity.setStartDate(dto.getStartDate());
+
         if (dto.getDepartmentId() != null)
             entity.setDepartment(departmentRepository.findById(dto.getDepartmentId()).orElse(null));
 

@@ -34,6 +34,7 @@ public class EmployeeProfile {
     private LocalDate birthDate;
     private String residence;
     private String phonePrivate;
+    private String linkedinUrl;
 
     @Enumerated(EnumType.STRING)
     private Degree degree;
@@ -56,6 +57,13 @@ public class EmployeeProfile {
     @ManyToOne
     @JoinColumn(name = "position_id")
     private Position position;
+
+    private String postalCode;
+    private String street;
+    private String houseNumber;
+
+    private LocalDate startDate;
+
 
     @ManyToMany
     @JoinTable(

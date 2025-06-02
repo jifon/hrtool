@@ -4,6 +4,8 @@ import com.example.hrtool.model.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -34,4 +36,15 @@ public class ContractInfo {
 
     @Enumerated(EnumType.STRING)
     private WorkDays workingDaysPerWeek;
+
+    private Boolean companyCar;
+
+    private BigDecimal fixedSalaryDuringProbation;
+    private BigDecimal fixedSalaryAfterProbation;
+
+    private BigDecimal variableSalaryDuringProbation;
+    private BigDecimal variableSalaryAfterProbation;
+
+    private BigDecimal bonusDuringProbation;
+    private BigDecimal bonusAfterProbation;
 }

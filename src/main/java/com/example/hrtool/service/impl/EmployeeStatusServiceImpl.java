@@ -1,14 +1,11 @@
 package com.example.hrtool.service.impl;
 
 import com.example.hrtool.model.*;
-import com.example.hrtool.repository.AccessDataRepository;
-import com.example.hrtool.repository.ContractInfoRepository;
-import com.example.hrtool.repository.InventoryRepository;
+import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeStatusService;
 
 
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
-import com.example.hrtool.repository.EmployeeProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +21,8 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     private final ContractInfoRepository contractInfoRepository;
     private final InventoryRepository inventoryRepository;
     private final AccessDataRepository accessDataRepository;
+    private final EmployeeBlockProgressRepository blockProgressRepository;
+
 
     @Override
     public List<EmployeeBlockStatusDto> getStatusByRole(String role) {
@@ -217,6 +216,47 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         if (!isQualificationDataFilled(p)) return "Bereichsleiter";
         return "Complete";
     }
+
+    public List<EmployeeBlockStatusDto> getStartedNotCompletedForRole(String role) {
+        List<EmployeeProfile> profiles = profileRepository.findAll();
+        return profiles.stream()
+                .map(p -> {
+                    EmployeeBlockProgress progress = blockProgressRepository.findById(p.getId()).orElse(null);
+                    if (progress == null) return null;
+
+                    boolean relevant = switch (role.toLowerCase()) {
+                        case "recruiting" -> progress.getPersonalStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+                        case "bereichsleiter" -> progress.getQualificationStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+                        case "it" -> progress.getInventoryStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+                        case "hr" -> progress.getAccessStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+                        case "kl" -> progress.getSapStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+                        default -> false;
+                    };
+
+                    boolean completed = switch (role.toLowerCase()) {
+                        case "recruiting" -> progress.getPersonalStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+                        case "bereichsleiter" -> progress.getQualificationStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+                        case "it" -> progress.getInventoryStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+                        case "hr" -> progress.getAccessStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+                        case "kl" -> progress.getSapStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+                        default -> true;
+                    };
+
+                    if (!relevant || completed) return null;
+
+                    ContractInfo contract = contractInfoRepository.findById(p.getId()).orElse(null);
+                    Inventory inventory = inventoryRepository.findById(p.getId()).orElse(null);
+                    AccessData access = accessDataRepository.findById(p.getId()).orElse(null);
+                    return mapToBlockStatusDto(p, contract, inventory, access);
+                })
+                .filter(e -> e != null)
+                .collect(Collectors.toList());
+    }
+
+//    blockProgressService.markStarted(employeeId, "personal"); // при открытии формы
+//    blockProgressService.markCompleted(employeeId, "personal"); // при сохранении
+
+
 
 
 
