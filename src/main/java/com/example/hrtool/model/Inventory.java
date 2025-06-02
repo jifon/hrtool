@@ -4,6 +4,8 @@ import com.example.hrtool.model.enums.CommunicationType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -12,7 +14,6 @@ public class Inventory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(nullable = false, updatable = false)
     private Long id;
 
     @OneToOne
@@ -21,10 +22,10 @@ public class Inventory {
     @Enumerated(EnumType.STRING)
     private CommunicationType communication;
 
-    @Column(columnDefinition = "jsonb")
-    private String hardware;
+    @OneToMany(mappedBy = "inventory", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HardwareItem> hardwareItems;
 
-    @Column(columnDefinition = "jsonb")
-    private String software;
+    @OneToMany(mappedBy = "inventory", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SoftwareItem> softwareItems;
 }
 
