@@ -10,4 +10,9 @@ public interface InventoryService {
     InventoryDto create(InventoryDto dto);
     InventoryDto update(Long id, InventoryDto dto);
     void delete(Long id);
+
+    InventoryDto getByEmployeeId(Long employeeId);
+    // метод обновления по employeeId (или создание, если записи нет)
+    InventoryDto updateByEmployeeId(Long employeeId, InventoryDto dto);
+
 }

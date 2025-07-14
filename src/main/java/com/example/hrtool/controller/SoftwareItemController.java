@@ -2,28 +2,28 @@ package com.example.hrtool.controller;
 
 import com.example.hrtool.dto.*;
 import com.example.hrtool.payload.BaseResponse;
-import com.example.hrtool.service.*;
+import com.example.hrtool.service.SoftwareItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/tools")
+@RequestMapping("/api/software")
 @RequiredArgsConstructor
-public class SoftwareToolController {
-    private final SoftwareToolService service;
+public class SoftwareItemController {
+    private final SoftwareItemService service;
 
     @GetMapping
-    public BaseResponse<List<SoftwareToolDto>> getAll() {
+    public BaseResponse<List<SoftwareItemDto>> getAll() {
         return new BaseResponse<>(true, "OK", service.getAll());
     }
     @PostMapping
-    public BaseResponse<SoftwareToolDto> create(@RequestBody SoftwareToolDto dto) {
+    public BaseResponse<SoftwareItemDto> create(@RequestBody SoftwareItemDto dto) {
         return new BaseResponse<>(true, "Created", service.create(dto));
     }
     @PutMapping("/{id}")
-    public BaseResponse<SoftwareToolDto> update(@PathVariable Long id, @RequestBody SoftwareToolDto dto) {
+    public BaseResponse<SoftwareItemDto> update(@PathVariable Long id, @RequestBody SoftwareItemDto dto) {
         return new BaseResponse<>(true, "Updated", service.update(id, dto));
     }
     @DeleteMapping("/{id}")

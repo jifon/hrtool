@@ -16,6 +16,7 @@ public class SoftwareItem {
     private Long id;
 
     private String name;      // Название, например "MS Visio"
+    private String category;
     private String version;   // Версия, например "2023"
     private String license;   // Лицензия, например "2"
 

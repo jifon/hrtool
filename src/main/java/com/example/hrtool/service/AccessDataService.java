@@ -11,5 +11,5 @@ public interface AccessDataService {
     AccessDataDto create(AccessDataDto dto);
     AccessDataDto update(Long id, AccessDataDto dto);
     void delete(Long id);
-    AccessDataDto findById(Long id);
+    AccessDataDto findByEmployeeId(Long id);
 }

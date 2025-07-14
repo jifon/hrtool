@@ -33,6 +33,15 @@ public class EmployeeBlockProgress {
     @Enumerated(EnumType.STRING)
     private BlockStatus sapStatus = BlockStatus.NOT_STARTED;
 
+    @Enumerated(EnumType.STRING)
+    private BlockStatus hrStatus = BlockStatus.NOT_STARTED;
+
+    @Enumerated(EnumType.STRING)
+    private BlockStatus kaufStatus = BlockStatus.NOT_STARTED;
+
+    @Enumerated(EnumType.STRING)
+    private BlockStatus itStatus = BlockStatus.NOT_STARTED;
+
     public enum BlockStatus {
         NOT_STARTED,
         STARTED,

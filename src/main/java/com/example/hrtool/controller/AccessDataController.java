@@ -36,9 +36,9 @@ public class AccessDataController {
             @ApiResponse(responseCode = "200", description = "Zugriff gefunden"),
             @ApiResponse(responseCode = "404", description = "Nicht gefunden")
     })
-    @GetMapping("/{id}")
+    @GetMapping("/{id}")//emplID
     public BaseResponse<AccessDataDto> get(@PathVariable Long id) {
-        return new BaseResponse<>(true, "OK", service.findById(id));
+        return new BaseResponse<>(true, "OK", service.findByEmployeeId(id));
     }
 
     @Operation(summary = "Neuen Zugriff erstellen")

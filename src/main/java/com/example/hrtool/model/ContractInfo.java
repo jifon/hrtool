@@ -29,9 +29,6 @@ public class ContractInfo {
     @Enumerated(EnumType.STRING)
     private Probezeit probation;
 
-    @Column(columnDefinition = "jsonb")
-    private String salaryMatrix;
-
     private Integer workingHoursPerWeek;
 
     @Enumerated(EnumType.STRING)

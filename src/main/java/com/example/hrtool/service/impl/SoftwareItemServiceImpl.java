@@ -12,34 +12,41 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class SoftwareToolServiceImpl implements SoftwareToolService {
-    private final SoftwareToolRepository repository;
+public class SoftwareItemServiceImpl implements SoftwareItemService {
+    private final SoftwareItemRepository repository;
+    private final InventoryRepository inventoryRepository;
 
-    public List<SoftwareToolDto> getAll() {
+    public List<SoftwareItemDto> getAll() {
         return repository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }
-    public SoftwareToolDto create(SoftwareToolDto dto) {
+    public SoftwareItemDto create(SoftwareItemDto dto) {
         return toDto(repository.save(toEntity(dto)));
     }
-    public SoftwareToolDto update(Long id, SoftwareToolDto dto) {
-        SoftwareTool s = toEntity(dto);
+    public SoftwareItemDto update(Long id, SoftwareItemDto dto) {
+        SoftwareItem s = toEntity(dto);
         s.setId(id);
         return toDto(repository.save(s));
     }
     public void delete(Long id) {
         repository.deleteById(id);
     }
-    private SoftwareToolDto toDto(SoftwareTool s) {
-        SoftwareToolDto dto = new SoftwareToolDto();
+    private SoftwareItemDto toDto(SoftwareItem s) {
+        SoftwareItemDto dto = new SoftwareItemDto();
         dto.setId(s.getId());
         dto.setName(s.getName());
         dto.setCategory(s.getCategory());
+        dto.setLicense(s.getLicense());
+        dto.setInventoryId(s.getInventory().getId());
+        dto.setVersion(s.getVersion());
         return dto;
     }
-    private SoftwareTool toEntity(SoftwareToolDto dto) {
-        SoftwareTool s = new SoftwareTool();
+    private SoftwareItem toEntity(SoftwareItemDto dto) {
+        SoftwareItem s = new SoftwareItem();
         s.setName(dto.getName());
         s.setCategory(dto.getCategory());
+        s.setLicense(dto.getLicense());
+        s.setInventory(inventoryRepository.findById(dto.getInventoryId()).orElse(null));
+        s.setVersion(dto.getVersion());
         return s;
     }
 }

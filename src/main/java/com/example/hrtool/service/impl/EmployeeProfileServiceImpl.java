@@ -2,8 +2,8 @@ package com.example.hrtool.service.impl;
 
 
 import com.example.hrtool.dto.EmployeeProfileDto;
+import com.example.hrtool.dto.SimpleEmployeeDto;
 import com.example.hrtool.helper.EmployeePatchHelper;
-import com.example.hrtool.mapper.EmployeeProfileMapper;
 import com.example.hrtool.model.*;
 import com.example.hrtool.model.enums.Degree;
 import com.example.hrtool.model.enums.Gender;
@@ -11,11 +11,13 @@ import com.example.hrtool.model.enums.Status;
 import com.example.hrtool.model.enums.SubStatus;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeProfileService;
+import io.jsonwebtoken.Jwt;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,6 +32,134 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     private final PositionRepository positionRepository;
     private final CertificationRepository certificationRepository;
     private final EmployeePatchHelper employeePatchHelper;
+    private final SystemUserRepository userRepo;
+
+    @Override
+    public Long createEmptyProfile() {
+        EmployeeProfile profile = new EmployeeProfile();
+        profile.setCreatedBy(userRepo.findById(getCurrentUserId())
+                .orElseThrow(() -> new RuntimeException("Creator not found")));
+
+        return repository.save(profile).getId();
+    }
+
+
+    @Override
+    public Long createWithNameAndSurname(String firstName, String lastName) {
+        EmployeeProfile profile = new EmployeeProfile();
+        profile.setFirstName(firstName);
+        profile.setLastName(lastName);
+        profile.setCreatedBy(userRepo.findById(getCurrentUserId())
+                .orElseThrow(() -> new RuntimeException("Creator not found")));
+        return repository.save(profile).getId();
+    }
+
+
+
+    // Метод: пользователь начинает обрабатывать сотрудника
+    @Override
+    public void startProcessing(Long employeeId) {
+
+        Long userId = getCurrentUserId();
+        EmployeeProfile employee = repository.findById(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        SystemUser user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.getProcessedEmployees().add(employee);
+        userRepo.save(user);
+    }
+
+    // Метод: пользователь останавливает (abbrechen) обработку
+    @Override
+    public void abortProcessing(Long employeeId) {
+
+        Long userId = getCurrentUserId();
+        EmployeeProfile employee = repository.findById(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        SystemUser user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        employee.setAbortedBy(user);
+        employee.setProcessingAborted(true);
+        repository.save(employee);
+
+        if (!user.getProcessedEmployees().contains(employee)) {
+            user.getProcessedEmployees().add(employee);
+            userRepo.save(user);
+        }
+    }
+
+    private Long getCurrentUserId() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        System.out.println("Principal: " + auth.getPrincipal());
+        System.out.println("Name: " + auth.getName());
+        System.out.println("Authorities: " + auth.getAuthorities());
+
+        SystemUser user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+        return user.getId();
+    }
+
+
+    // Получить всех сотрудников, обработанных данным пользователем
+    @Override
+    public List<SimpleEmployeeDto> getProcessedEmployeesOfCurrentUser( ) {
+        Long userId = getCurrentUserId();
+        SystemUser user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return user.getProcessedEmployees().stream()
+                .map(this::toSimpleDto)
+                .collect(Collectors.toList());
+    }
+
+
+    // Получить всех сотрудников, которых пользователь прервал
+    @Override
+    public List<SimpleEmployeeDto> getAbortedByCurrentUser( ) {
+        Long userId = getCurrentUserId();
+        SystemUser user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return repository.findByAbortedBy(user).stream()
+                .map(this::toSimpleDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SimpleEmployeeDto> getAllAbortedProfiles() {
+        return repository.findByProcessingAbortedTrue().stream()
+                .map(this::toSimpleDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SimpleEmployeeDto> getAllProcessedProfiles() {
+        List<SystemUser> allUsers = userRepo.findAll();
+
+        // Собираем всех сотрудников из processedEmployees всех пользователей
+        return allUsers.stream()
+                .flatMap(user -> user.getProcessedEmployees().stream())
+                .distinct() // исключаем дубликаты
+                .map(this::toSimpleDto)
+                .collect(Collectors.toList());
+    }
+
+    private SimpleEmployeeDto toSimpleDto(EmployeeProfile emp) {
+        SimpleEmployeeDto dto = new SimpleEmployeeDto();
+        dto.setId(emp.getId());
+        dto.setFirstName(emp.getFirstName());
+        dto.setLastName(emp.getLastName());
+        dto.setEmail(emp.getEmail());
+        dto.setDepartmentName(
+                emp.getDepartment() != null ? emp.getDepartment().getName() : null
+        );
+        return dto;
+    }
 
     @Override
     public List<EmployeeProfileDto> getAll() {
@@ -80,29 +210,40 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
 
 
-    private  EmployeeProfileDto toDto(EmployeeProfile entity) {
+    private EmployeeProfileDto toDto(EmployeeProfile entity) {
         EmployeeProfileDto dto = new EmployeeProfileDto();
         dto.setId(entity.getId());
         dto.setFirstName(entity.getFirstName());
         dto.setLastName(entity.getLastName());
-        dto.setGender(entity.getGender().name());
-        dto.setBirthDate(entity.getBirthDate().toString());
+
+        dto.setGender(entity.getGender() != null ? entity.getGender().name() : null);
+        dto.setBirthDate(entity.getBirthDate() != null ? entity.getBirthDate().toString() : null);
         dto.setLinkedinUrl(entity.getLinkedinUrl());
         dto.setEmail(entity.getEmail());
         dto.setResidence(entity.getResidence());
+        dto.setPostalCode(entity.getPostalCode());
+        dto.setStreet(entity.getStreet());
+        dto.setHouseNumber(entity.getHouseNumber());
+        dto.setTitleIfTeamLeader(entity.getTitleIfTeamLead());
+        dto.setStartDate(entity.getStartDate());
         dto.setPhonePrivate(entity.getPhonePrivate());
-        dto.setDegree(entity.getDegree().name());
-        dto.setStatus(entity.getStatus().name());
+
+        dto.setDegree(entity.getDegree() != null ? entity.getDegree().name() : null);
+        dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
         dto.setSubStatus(entity.getSubStatus() != null ? entity.getSubStatus().name() : null);
+
         dto.setDepartmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null);
         dto.setLocationId(entity.getLocation() != null ? entity.getLocation().getId() : null);
         dto.setPositionId(entity.getPosition() != null ? entity.getPosition().getId() : null);
         dto.setCreatedById(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null);
+
         dto.setCertificationIds(entity.getCertifications() != null
                 ? entity.getCertifications().stream().map(Certification::getId).collect(Collectors.toList())
                 : null);
+
         return dto;
     }
+
 
     private  EmployeeProfile toEntity(
             EmployeeProfileDto dto,

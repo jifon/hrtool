@@ -10,4 +10,8 @@ public interface ContractInfoService {
     ContractInfoDto create(ContractInfoDto dto);
     ContractInfoDto update(Long id, ContractInfoDto dto);
     void delete(Long id);
+
+    ContractInfoDto getByEmployeeId(Long employeeId);
+
+    ContractInfoDto updateByEmployeeId(Long employeeId, ContractInfoDto dto);
 }

@@ -5,6 +5,7 @@ import com.example.hrtool.model.enums.Degree;
 import com.example.hrtool.model.enums.Gender;
 import com.example.hrtool.model.enums.Status;
 import com.example.hrtool.model.enums.SubStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -52,6 +53,7 @@ public class EmployeeProfile {
     private Location location;
 
     @ManyToOne
+    @JsonIgnore
     private SystemUser createdBy;
 
     @ManyToOne
@@ -61,8 +63,21 @@ public class EmployeeProfile {
     private String postalCode;
     private String street;
     private String houseNumber;
+    private String titleIfTeamLead;
 
     private LocalDate startDate;
+
+    @ManyToOne
+    @JsonIgnore
+    private SystemUser currentlyProcessedBy; // кто сейчас обрабатывает
+
+    @ManyToOne
+    @JsonIgnore
+    private SystemUser abortedBy; // кто abbrechnen (или null)
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean processingAborted; // текущая обработка была прервана (не успешно завершена)
+
 
 
     @ManyToMany

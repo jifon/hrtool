@@ -18,28 +18,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
-//
-//    @Bean
-//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-//        return http
-//                .csrf(AbstractHttpConfigurer::disable)
-//                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//                .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers(
-//                                "/auth/**",
-//                                "/api/**",
-//                                "/v3/api-docs/**",
-//                                "/swagger-ui/**",
-//                                "/swagger-ui.html",
-//                                "/swagger-resources/**",
-//                                "/webjars/**"
-//                        ).permitAll()
-//                        .anyRequest().authenticated()
-//                )
-//                .authenticationProvider(authenticationProvider)
-//                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-//                .build();
-//    }
+
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -56,6 +35,12 @@ public class SecurityConfig {
                                 "/webjars/**"
                         ).permitAll()
                         .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/locations/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/positions/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/certifications/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/contracts/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/inventory/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/access/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider)

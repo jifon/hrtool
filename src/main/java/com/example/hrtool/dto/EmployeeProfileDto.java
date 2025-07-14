@@ -18,9 +18,15 @@ public class EmployeeProfileDto {
     private String gender;
     private String birthDate;
     private String residence;
+    private String postalCode;
+    private String street;
+    private String houseNumber;
+    private String titleIfTeamLeader;
+    private LocalDate startDate;
     private String phonePrivate;
     private String degree;
     private String linkedinUrl;
+
 
     // Betriebliche Daten
     private String status;
@@ -53,11 +59,6 @@ public class EmployeeProfileDto {
     //private String email;
     private String businessPhone;
 
-    private String postalCode;
-    private String street;
-    private String houseNumber;
-
-    private LocalDate startDate;
 
 }
 

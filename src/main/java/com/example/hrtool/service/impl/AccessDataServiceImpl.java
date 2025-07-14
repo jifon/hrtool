@@ -7,7 +7,9 @@ import com.example.hrtool.mapper.MappingUtils;
 import com.example.hrtool.model.AccessData;
 import com.example.hrtool.model.ContractInfo;
 import com.example.hrtool.repository.AccessDataRepository;
+import com.example.hrtool.repository.EmployeeProfileRepository;
 import com.example.hrtool.service.AccessDataService;
+import com.example.hrtool.service.EmployeeProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,7 @@ public class AccessDataServiceImpl implements AccessDataService {
 
     private final AccessDataRepository repository;
     private final MappingUtils mappingUtils;
+    private final EmployeeProfileRepository employeeProfileRepository;
 
     @Override
     public List<AccessDataDto> getAll() {
@@ -36,9 +39,21 @@ public class AccessDataServiceImpl implements AccessDataService {
 
     @Override
     public AccessDataDto update(Long id, AccessDataDto dto) {
-        AccessData entity = mappingUtils.mapToAccessData(dto);
-        entity.setId(id);
+//        AccessData entity = mappingUtils.mapToAccessData(dto);
+//        entity.setId(id);
+//        return mappingUtils.mapToAccessDataDto(repository.save(entity));
+
+        AccessData entity = repository.findById(id)
+                .orElseThrow(() -> new ModelNotFoundException("AccessData not found"));
+
+        if (dto.getBusinessPhone() != null) entity.setBusinessPhone(dto.getBusinessPhone());
+        if (dto.getNameAbbreviation() != null) entity.setNameAbbreviation(dto.getNameAbbreviation());
+        if (dto.getPersonnelNumber() != null) entity.setPersonnelNumber(dto.getPersonnelNumber());
+        if (dto.getSapNumber() != null) entity.setSapNumber(dto.getSapNumber());
+        if (dto.getEmail() != null) entity.setEmail(dto.getEmail());
+
         return mappingUtils.mapToAccessDataDto(repository.save(entity));
+
     }
 
     @Override
@@ -47,9 +62,18 @@ public class AccessDataServiceImpl implements AccessDataService {
     }
 
     @Override
-    public AccessDataDto findById(Long id) {
-        return mappingUtils.mapToAccessDataDto(repository.findAccessDataById(id).orElseThrow(() -> new ModelNotFoundException("Access data by Id " + id + " was not found")));
-    }
+    public AccessDataDto findByEmployeeId(Long id) {
+        return repository.findAccessDataByEmployeeId(id)
+                .map(mappingUtils::mapToAccessDataDto)
+                .orElseGet(() -> {
+                    // создать новый AccessData, привязать к employee
+                    AccessData newAccess = new AccessData();
+                    newAccess.setEmployee(employeeProfileRepository.findEmployeeProfileById(id)
+                            .orElseThrow(() -> new ModelNotFoundException("Employee not found")));
 
+                    // сохранить и вернуть DTO
+                    return mappingUtils.mapToAccessDataDto(repository.save(newAccess));
+                });
+    }
 }
 

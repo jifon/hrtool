@@ -2,7 +2,7 @@ package com.example.hrtool.service;
 
 
 import com.example.hrtool.dto.NamedEntityDto;
-import com.example.hrtool.dto.SoftwareToolDto;
+
 import java.util.List;
 
 public interface PositionService {

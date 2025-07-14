@@ -14,4 +14,10 @@ public class EmployeeBlockStatusDto {
     private boolean accessDataFilled;
     private boolean sapNumberFilled;
     private String currentStatus;
+    private boolean hrCompleted;
+    private boolean klCompleted;
+    private boolean itCompleted;
+
+    public void setHrCompleted(boolean b) {
+    }
 }

@@ -1,10 +1,12 @@
 package com.example.hrtool.service.impl;
 
 
-import com.example.hrtool.dto.*;
-import com.example.hrtool.model.*;
-import com.example.hrtool.repository.*;
-import com.example.hrtool.service.*;
+import com.example.hrtool.dto.ContractInfoDto;
+import com.example.hrtool.model.ContractInfo;
+import com.example.hrtool.repository.ContractInfoRepository;
+import com.example.hrtool.repository.EmployeeProfileRepository;
+import com.example.hrtool.service.ContractInfoService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +37,41 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         repository.deleteById(id);
     }
 
+    @Override
+    public ContractInfoDto getByEmployeeId(Long employeeId) {
+        return repository.findByEmployeeId(employeeId).map(this::toDto).orElse(null);
+    }
+
+    @Override
+    public ContractInfoDto updateByEmployeeId(Long employeeId, ContractInfoDto dto) {
+
+        ContractInfo existing = repository.findByEmployeeId(employeeId)
+                .orElse(null);
+
+        if (existing == null) {
+            // создаём новый контракт
+            ContractInfo newContract = toEntity(dto);
+            newContract.setEmployee(employeeRepository.findById(employeeId)
+                    .orElseThrow(() -> new EntityNotFoundException("Employee not found")));
+            return toDto(repository.save(newContract));
+        }
+
+        existing.setContractType(dto.getContractType());
+        existing.setPaymentType(dto.getPaymentType());
+        existing.setProbation(dto.getProbation());
+        existing.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());
+        existing.setWorkingDaysPerWeek(dto.getWorkingDaysPerWeek());
+        existing.setCompanyCar(dto.getCompanyCar());
+        existing.setFixedSalaryDuringProbation(dto.getFixedSalaryDuringProbation());
+        existing.setFixedSalaryAfterProbation(dto.getFixedSalaryAfterProbation());
+        existing.setVariableSalaryDuringProbation(dto.getVariableSalaryDuringProbation());
+        existing.setVariableSalaryAfterProbation(dto.getVariableSalaryAfterProbation());
+        existing.setBonusDuringProbation(dto.getBonusDuringProbation());
+        existing.setBonusAfterProbation(dto.getBonusAfterProbation());
+
+        return toDto(repository.save(existing));
+    }
+
     private ContractInfoDto toDto(ContractInfo e) {
         ContractInfoDto dto = new ContractInfoDto();
         dto.setId(e.getId());
@@ -42,9 +79,16 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         dto.setContractType(e.getContractType());
         dto.setPaymentType(e.getPaymentType());
         dto.setProbation(e.getProbation());
-        dto.setSalaryMatrix(e.getSalaryMatrix());
         dto.setWorkingHoursPerWeek(e.getWorkingHoursPerWeek());
         dto.setWorkingDaysPerWeek(e.getWorkingDaysPerWeek());
+        dto.setCompanyCar(e.getCompanyCar());
+        dto.setFixedSalaryAfterProbation(e.getFixedSalaryAfterProbation());
+        dto.setFixedSalaryDuringProbation(e.getFixedSalaryDuringProbation());
+        dto.setVariableSalaryAfterProbation(e.getVariableSalaryAfterProbation());
+        dto.setVariableSalaryDuringProbation(e.getVariableSalaryDuringProbation());
+        dto.setBonusDuringProbation(e.getBonusDuringProbation());
+        dto.setBonusAfterProbation(e.getBonusAfterProbation());
+
         return dto;
     }
     private ContractInfo toEntity(ContractInfoDto dto) {
@@ -53,9 +97,15 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         c.setContractType(dto.getContractType());
         c.setPaymentType(dto.getPaymentType());
         c.setProbation(dto.getProbation());
-        c.setSalaryMatrix(dto.getSalaryMatrix());
         c.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());
         c.setWorkingDaysPerWeek(dto.getWorkingDaysPerWeek());
+        c.setCompanyCar(dto.getCompanyCar());
+        c.setFixedSalaryAfterProbation(dto.getFixedSalaryAfterProbation());
+        c.setFixedSalaryDuringProbation(dto.getFixedSalaryDuringProbation());
+        c.setVariableSalaryAfterProbation(dto.getVariableSalaryAfterProbation());
+        c.setVariableSalaryDuringProbation(dto.getVariableSalaryDuringProbation());
+        c.setBonusDuringProbation(dto.getBonusDuringProbation());
+        c.setBonusAfterProbation(dto.getBonusAfterProbation());
         return c;
     }
 }

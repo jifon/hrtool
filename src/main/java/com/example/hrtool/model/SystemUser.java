@@ -1,9 +1,13 @@
 package com.example.hrtool.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "system_users")
@@ -27,6 +31,19 @@ public class SystemUser {
     private String password;
 
     private boolean active;
+
+    @ManyToMany
+    @JoinTable(
+            name = "user_processed_employees",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "employee_id")
+    )
+    @JsonIgnore
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<EmployeeProfile> processedEmployees = new HashSet<>();
+
+
 
     public enum Role {
         HR, RECRUITING, BEREICHSLEITER, IT, KL, MARKETING, ADMIN

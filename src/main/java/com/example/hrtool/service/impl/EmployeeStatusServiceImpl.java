@@ -13,6 +13,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.example.hrtool.model.EmployeeBlockProgress.BlockStatus.COMPLETED;
+
 @Service
 @RequiredArgsConstructor
 public class EmployeeStatusServiceImpl implements EmployeeStatusService {
@@ -23,37 +25,31 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     private final AccessDataRepository accessDataRepository;
     private final EmployeeBlockProgressRepository blockProgressRepository;
 
+    @Override
+    public List<EmployeeBlockStatusDto> getAllStatus() {
+        return profileRepository.findAll().stream()
+                .map(this::buildStatusDto)
+                .collect(Collectors.toList());
+    }
+
+//    @Override
+//    public List<EmployeeBlockStatusDto> getAllStatus() {
+//        return profileRepository.findAll().stream()
+//                .map(profile -> {
+//                    ContractInfo contract = contractInfoRepository.findById(profile.getId()).orElse(null);
+//                    Inventory inventory = inventoryRepository.findById(profile.getId()).orElse(null);
+//                    AccessData access = accessDataRepository.findById(profile.getId()).orElse(null);
+//
+//                    return mapToBlockStatusDto(profile, contract, inventory, access);
+//                })
+//                .collect(Collectors.toList());
+//    }
 
     @Override
     public List<EmployeeBlockStatusDto> getStatusByRole(String role) {
-        List<EmployeeProfile> profiles = profileRepository.findAll(); // Получаем всех сотрудников
-
-        return profiles.stream()
-                .map(profile -> {
-                    ContractInfo contract = contractInfoRepository.findById(profile.getId()).orElse(null);
-                    Inventory inventory = inventoryRepository.findById(profile.getId()).orElse(null);
-                    AccessData access = accessDataRepository.findById(profile.getId()).orElse(null);
-
-                    EmployeeBlockStatusDto dto = new EmployeeBlockStatusDto();
-                    dto.setId(profile.getId());
-                    dto.setFullName(profile.getFirstName() + " " + profile.getLastName());
-
-                    // Проверка заполненности блоков
-                    dto.setPersonalDataFilled(isPersonalDataFilled(profile));
-                    dto.setCompanyDataFilled(isCompanyDataFilled(profile));
-                    dto.setQualificationDataFilled(isQualificationDataFilled(profile));
-                    dto.setFinanceDataFilled(contract != null && isFinanceDataFilled(contract));
-                    dto.setInventoryDataFilled(inventory != null && isInventoryDataFilled(inventory));
-                    dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
-                    dto.setSapNumberFilled(access != null && dtoField(access.getSapNumber()));
-
-                    // Вычисление текущего статуса по логике
-                    String current = resolveStatus(profile, access, contract);
-                    dto.setCurrentStatus(current);
-
-                    return dto;
-                })
-                .filter(dto -> dto.getCurrentStatus().equalsIgnoreCase(role)) // Фильтрация по роли
+        return profileRepository.findAll().stream()
+                .map(this::buildStatusDto)
+                .filter(dto -> dto.getCurrentStatus().equalsIgnoreCase(role))
                 .collect(Collectors.toList());
     }
 
@@ -75,34 +71,33 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 .toList();
     }
 
-
+//    @Override
+//    public List<EmployeeBlockStatusDto> getAdvancedFilteredStatus(String role, String name,
+//                                                                  Boolean personalData, Boolean companyData,
+//                                                                  Boolean qualificationData, Boolean financeData,
+//                                                                  Boolean inventoryData, Boolean accessData, Boolean sapNumber) {
+//        return getAllStatus().stream()
+//                .filter(dto -> role == null || dto.getCurrentStatus().equalsIgnoreCase(role))
+//                .filter(dto -> name == null || dto.getFullName().toLowerCase().contains(name.toLowerCase()))
+//                .filter(dto -> personalData == null || dto.isPersonalDataFilled() == personalData)
+//                .filter(dto -> companyData == null || dto.isCompanyDataFilled() == companyData)
+//                .filter(dto -> qualificationData == null || dto.isQualificationDataFilled() == qualificationData)
+//                .filter(dto -> financeData == null || dto.isFinanceDataFilled() == financeData)
+//                .filter(dto -> inventoryData == null || dto.isInventoryDataFilled() == inventoryData)
+//                .filter(dto -> accessData == null || dto.isAccessDataFilled() == accessData)
+//                .filter(dto -> sapNumber == null || dto.isSapNumberFilled() == sapNumber)
+//                .toList();
+//    }
 
     @Override
-    public List<EmployeeBlockStatusDto> getAllStatus() {
-        return profileRepository.findAll().stream()
-                .map(profile -> {
-                    ContractInfo contract = contractInfoRepository.findById(profile.getId()).orElse(null);
-                    Inventory inventory = inventoryRepository.findById(profile.getId()).orElse(null);
-                    AccessData access = accessDataRepository.findById(profile.getId()).orElse(null);
-
-                    return mapToBlockStatusDto(profile, contract, inventory, access);
-                })
-                .collect(Collectors.toList());
-    }
-
-
-    @Override
-    public List<EmployeeBlockStatusDto> getFilteredStatus(
-            Boolean filled,
-            String status,
-            String search
-    ) {
+    public List<EmployeeBlockStatusDto> getFilteredStatus(Boolean filled, String status, String search) {
         return getAllStatus().stream()
                 .filter(dto -> filled == null || blockMatch(dto, filled))
                 .filter(dto -> status == null || dto.getCurrentStatus().equalsIgnoreCase(status))
                 .filter(dto -> search == null || dto.getFullName().toLowerCase().contains(search.toLowerCase()))
                 .collect(Collectors.toList());
     }
+
 
     @Override
     public List<EmployeeBlockStatusDto> getFilteredStatus(Boolean personalData, Boolean companyData, Boolean qualificationData,
@@ -119,6 +114,21 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     }
 
 
+//
+//    @Override
+//    public List<EmployeeBlockStatusDto> getFilteredStatus(Boolean personalData, Boolean companyData, Boolean qualificationData,
+//                                                          Boolean financeData, Boolean inventoryData, Boolean accessData, Boolean sapNumber) {
+//        return getAllStatus().stream()
+//                .filter(dto -> personalData == null || dto.isPersonalDataFilled() == personalData)
+//                .filter(dto -> companyData == null || dto.isCompanyDataFilled() == companyData)
+//                .filter(dto -> qualificationData == null || dto.isQualificationDataFilled() == qualificationData)
+//                .filter(dto -> financeData == null || dto.isFinanceDataFilled() == financeData)
+//                .filter(dto -> inventoryData == null || dto.isInventoryDataFilled() == inventoryData)
+//                .filter(dto -> accessData == null || dto.isAccessDataFilled() == accessData)
+//                .filter(dto -> sapNumber == null || dto.isSapNumberFilled() == sapNumber)
+//                .toList();
+//    }
+
     private boolean blockMatch(EmployeeBlockStatusDto dto, boolean filled) {
         return dto.isPersonalDataFilled() == filled ||
                 dto.isCompanyDataFilled() == filled ||
@@ -129,129 +139,392 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 dto.isSapNumberFilled() == filled;
     }
 
-    private EmployeeBlockStatusDto mapToBlockStatusDto(
-            EmployeeProfile profile,
-            ContractInfo contract,
-            Inventory inventory,
-            AccessData access
-    ) {
+    private EmployeeBlockStatusDto buildStatusDto(EmployeeProfile profile) {
+        ContractInfo contract = contractInfoRepository.findById(profile.getId()).orElse(null);
+        Inventory inventory = inventoryRepository.findById(profile.getId()).orElse(null);
+        AccessData access = accessDataRepository.findById(profile.getId()).orElse(null);
+        EmployeeBlockProgress progress = blockProgressRepository.findById(profile.getId()).orElse(null);
+
         EmployeeBlockStatusDto dto = new EmployeeBlockStatusDto();
         dto.setId(profile.getId());
         dto.setFullName(profile.getFirstName() + " " + profile.getLastName());
 
-        // Проверка блоков
         dto.setPersonalDataFilled(isPersonalDataFilled(profile));
         dto.setCompanyDataFilled(isCompanyDataFilled(profile));
         dto.setQualificationDataFilled(isQualificationDataFilled(profile));
-        dto.setFinanceDataFilled(isFinanceDataFilled(contract));
-        dto.setInventoryDataFilled(isInventoryDataFilled(inventory));
-        dto.setAccessDataFilled(isAccessDataFilled(access));
+        dto.setFinanceDataFilled(contract != null && isFinanceDataFilled(contract));
+        dto.setInventoryDataFilled(inventory != null && isInventoryDataFilled(inventory));
+        dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
         dto.setSapNumberFilled(access != null && notBlank(access.getSapNumber()));
+
+        dto.setHrCompleted(progress != null && progress.getHrStatus() == COMPLETED);
+        dto.setKlCompleted(progress != null && progress.getKaufStatus() == COMPLETED);
+        dto.setItCompleted(progress != null && progress.getItStatus() == COMPLETED);
+        dto.setAccessDataFilled(progress != null && progress.getAccessStatus() == COMPLETED);
 
         dto.setCurrentStatus(resolveStatus(dto));
         return dto;
     }
 
+    private String resolveStatus(EmployeeBlockStatusDto dto) {
+        if (!dto.isPersonalDataFilled() || !dto.isCompanyDataFilled()) return "Recruiting";
+
+        if (!dto.isQualificationDataFilled() || !dto.isFinanceDataFilled() || !dto.isInventoryDataFilled())
+            return "Bereichsleiter";
+
+        if (dto.isQualificationDataFilled() && dto.isFinanceDataFilled() && !dto.isHrCompleted())
+            return "HR";
+
+        if (dto.isFinanceDataFilled() && !dto.isKlCompleted())
+            return "KL";
+
+        if (dto.isInventoryDataFilled() && dto.isPersonalDataFilled() && dto.isKlCompleted() && !dto.isItCompleted())
+            return "IT";
+
+        if (dto.isAccessDataFilled()) return "Complete";
+
+        return "Unknown";
+    }
+
+    public void updateBlockStatus(Long employeeId) {
+        EmployeeBlockProgress progress = blockProgressRepository.findById(employeeId)
+                .orElse(new EmployeeBlockProgress());
+
+        AccessData access = accessDataRepository.findById(employeeId).orElse(null);
+        Inventory inventory = inventoryRepository.findById(employeeId).orElse(null);
+
+        boolean hrDone = access != null &&
+                notBlank(access.getNameAbbreviation()) &&
+                notBlank(access.getPersonnelNumber());
+
+        boolean klDone = access != null &&
+                notBlank(access.getSapNumber());
+
+        boolean itDone = access != null &&
+                notBlank(access.getEmail()) &&
+                notBlank(access.getBusinessPhone()) &&
+                inventory != null &&
+                inventory.getHardwareItems() != null &&
+                !inventory.getHardwareItems().isEmpty();
+
+        if (hrDone) progress.setHrStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+        if (klDone) progress.setKaufStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+        if (itDone) progress.setItStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+
+        if (hrDone && klDone && itDone) {
+            progress.setAccessStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+        }
+
+        progress.setEmployeeId(employeeId);
+        blockProgressRepository.save(progress);
+    }
+
+
     private boolean isPersonalDataFilled(EmployeeProfile profile) {
-        return notBlank(profile.getFirstName()) &&
-                notBlank(profile.getLastName()) &&
-                profile.getGender() != null &&
-                profile.getBirthDate() != null &&
-                notBlank(profile.getResidence()) &&
-                notBlank(profile.getPhonePrivate());
+        return notBlank(profile.getFirstName()) && notBlank(profile.getLastName()) && profile.getGender() != null &&
+                profile.getBirthDate() != null && notBlank(profile.getResidence()) && notBlank(profile.getStreet()) &&
+                notBlank(profile.getHouseNumber()) && notBlank(profile.getPostalCode()) && notBlank(profile.getPhonePrivate());
     }
 
     private boolean isCompanyDataFilled(EmployeeProfile profile) {
-        return profile.getStatus() != null &&
-                profile.getDepartment() != null &&
-                profile.getLocation() != null;
+        return profile.getStatus() != null && profile.getDepartment() != null && profile.getStartDate() != null && profile.getLocation() != null;
     }
 
     private boolean isQualificationDataFilled(EmployeeProfile profile) {
-        return profile.getPosition() != null &&
-                profile.getCertifications() != null && !profile.getCertifications().isEmpty();
+        return profile.getPosition() != null && profile.getCertifications() != null && !profile.getCertifications().isEmpty();
     }
 
     private boolean isFinanceDataFilled(ContractInfo contract) {
-        return contract != null &&
-                contract.getContractType() != null &&
-                contract.getPaymentType() != null;
+        return contract.getContractType() != null && contract.getPaymentType() != null && contract.getProbation() != null &&
+                contract.getWorkingDaysPerWeek() != null && contract.getWorkingHoursPerWeek() != null &&
+                contract.getFixedSalaryDuringProbation() != null && contract.getFixedSalaryAfterProbation() != null &&
+                contract.getVariableSalaryDuringProbation() != null && contract.getVariableSalaryAfterProbation() != null &&
+                contract.getBonusDuringProbation() != null && contract.getBonusAfterProbation() != null;
     }
 
     private boolean isInventoryDataFilled(Inventory inventory) {
-        return inventory != null &&
-                inventory.getCommunication() != null;
+        return inventory.getCommunication() != null && inventory.getHardwareItems() != null && !inventory.getHardwareItems().isEmpty();
     }
 
     private boolean isAccessDataFilled(AccessData access) {
-        return access != null &&
-                notBlank(access.getEmail()) &&
-                notBlank(access.getBusinessPhone());
+        return notBlank(access.getNameAbbreviation()) && notBlank(access.getPersonnelNumber()) &&
+                notBlank(access.getSapNumber()) && notBlank(access.getEmail()) && notBlank(access.getBusinessPhone());
     }
 
-    private boolean dtoField(Object o) {
-        if (o instanceof String s) return s != null && !s.isBlank();
-        if (o instanceof Collection<?> c) return c != null && !c.isEmpty();
-        return o != null;
+    private boolean notBlank(String s) {
+        return s != null && !s.trim().isEmpty();
     }
 
-    private boolean notBlank(String value) {
-        return value != null && !value.trim().isEmpty();
-    }
+//    начиная от сюжа тут не понятно
 
-    private String resolveStatus(EmployeeBlockStatusDto dto) {
-        if (!dto.isPersonalDataFilled() || !dto.isCompanyDataFilled()) return "Recruiting";
-        if (!dto.isQualificationDataFilled()) return "Bereichsleiter";
-        if (!dto.isAccessDataFilled()) return "IT";
-        if (!dto.isSapNumberFilled()) return "KL";
-        return "Complete";
-    }
 
-    // Статус по ролям
-    private String resolveStatus(EmployeeProfile p, AccessData access, ContractInfo contract) {
-        if (!isPersonalDataFilled(p) || !isCompanyDataFilled(p)) return "Recruiting";
-        if (access == null || !dtoField(access.getPersonnelNumber()) || !dtoField(access.getNameAbbreviation())) return "HR";
-        if (access == null || !dtoField(access.getEmail()) || !dtoField(access.getBusinessPhone())) return "IT";
-        if (access == null || !dtoField(access.getSapNumber())) return "KL";
-        if (!isQualificationDataFilled(p)) return "Bereichsleiter";
-        return "Complete";
-    }
 
-    public List<EmployeeBlockStatusDto> getStartedNotCompletedForRole(String role) {
-        List<EmployeeProfile> profiles = profileRepository.findAll();
-        return profiles.stream()
-                .map(p -> {
-                    EmployeeBlockProgress progress = blockProgressRepository.findById(p.getId()).orElse(null);
-                    if (progress == null) return null;
 
-                    boolean relevant = switch (role.toLowerCase()) {
-                        case "recruiting" -> progress.getPersonalStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
-                        case "bereichsleiter" -> progress.getQualificationStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
-                        case "it" -> progress.getInventoryStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
-                        case "hr" -> progress.getAccessStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
-                        case "kl" -> progress.getSapStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
-                        default -> false;
-                    };
 
-                    boolean completed = switch (role.toLowerCase()) {
-                        case "recruiting" -> progress.getPersonalStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
-                        case "bereichsleiter" -> progress.getQualificationStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
-                        case "it" -> progress.getInventoryStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
-                        case "hr" -> progress.getAccessStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
-                        case "kl" -> progress.getSapStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
-                        default -> true;
-                    };
 
-                    if (!relevant || completed) return null;
 
-                    ContractInfo contract = contractInfoRepository.findById(p.getId()).orElse(null);
-                    Inventory inventory = inventoryRepository.findById(p.getId()).orElse(null);
-                    AccessData access = accessDataRepository.findById(p.getId()).orElse(null);
-                    return mapToBlockStatusDto(p, contract, inventory, access);
-                })
-                .filter(e -> e != null)
-                .collect(Collectors.toList());
-    }
+
+}
+
+//public class EmployeeStatusServiceImpl implements EmployeeStatusService {
+//
+//    private final EmployeeProfileRepository profileRepository;
+//    private final ContractInfoRepository contractInfoRepository;
+//    private final InventoryRepository inventoryRepository;
+//    private final AccessDataRepository accessDataRepository;
+//    private final EmployeeBlockProgressRepository blockProgressRepository;
+//
+//
+//    @Override
+//    public List<EmployeeBlockStatusDto> getStatusByRole(String role) {
+//        List<EmployeeProfile> profiles = profileRepository.findAll(); // Получаем всех сотрудников
+//
+//        return profiles.stream()
+//                .map(profile -> {
+//                    ContractInfo contract = contractInfoRepository.findById(profile.getId()).orElse(null);
+//                    Inventory inventory = inventoryRepository.findById(profile.getId()).orElse(null);
+//                    AccessData access = accessDataRepository.findById(profile.getId()).orElse(null);
+//
+//                    EmployeeBlockStatusDto dto = new EmployeeBlockStatusDto();
+//                    dto.setId(profile.getId());
+//                    dto.setFullName(profile.getFirstName() + " " + profile.getLastName());
+//
+//                    // Проверка заполненности блоков
+//                    dto.setPersonalDataFilled(isPersonalDataFilled(profile));
+//                    dto.setCompanyDataFilled(isCompanyDataFilled(profile));
+//                    dto.setQualificationDataFilled(isQualificationDataFilled(profile));
+//                    dto.setFinanceDataFilled(contract != null && isFinanceDataFilled(contract));
+//                    dto.setInventoryDataFilled(inventory != null && isInventoryDataFilled(inventory));
+//                    dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
+//                    dto.setSapNumberFilled(access != null && dtoField(access.getSapNumber()));
+//
+//                    // Вычисление текущего статуса по логике
+//                    String current = resolveStatus(profile, access, contract);
+//                    dto.setCurrentStatus(current);
+//
+//                    return dto;
+//                })
+//                .filter(dto -> dto.getCurrentStatus().equalsIgnoreCase(role)) // Фильтрация по роли
+//                .collect(Collectors.toList());
+//    }
+//
+//    @Override
+//    public List<EmployeeBlockStatusDto> getAdvancedFilteredStatus(String role, String name,
+//                                                                  Boolean personalData, Boolean companyData,
+//                                                                  Boolean qualificationData, Boolean financeData,
+//                                                                  Boolean inventoryData, Boolean accessData, Boolean sapNumber) {
+//        return getAllStatus().stream()
+//                .filter(dto -> role == null || dto.getCurrentStatus().equalsIgnoreCase(role))
+//                .filter(dto -> name == null || dto.getFullName().toLowerCase().contains(name.toLowerCase()))
+//                .filter(dto -> personalData == null || dto.isPersonalDataFilled() == personalData)
+//                .filter(dto -> companyData == null || dto.isCompanyDataFilled() == companyData)
+//                .filter(dto -> qualificationData == null || dto.isQualificationDataFilled() == qualificationData)
+//                .filter(dto -> financeData == null || dto.isFinanceDataFilled() == financeData)
+//                .filter(dto -> inventoryData == null || dto.isInventoryDataFilled() == inventoryData)
+//                .filter(dto -> accessData == null || dto.isAccessDataFilled() == accessData)
+//                .filter(dto -> sapNumber == null || dto.isSapNumberFilled() == sapNumber)
+//                .toList();
+//    }
+//
+//
+//
+//    @Override
+//    public List<EmployeeBlockStatusDto> getAllStatus() {
+//        return profileRepository.findAll().stream()
+//                .map(profile -> {
+//                    ContractInfo contract = contractInfoRepository.findById(profile.getId()).orElse(null);
+//                    Inventory inventory = inventoryRepository.findById(profile.getId()).orElse(null);
+//                    AccessData access = accessDataRepository.findById(profile.getId()).orElse(null);
+//
+//                    return mapToBlockStatusDto(profile, contract, inventory, access);
+//                })
+//                .collect(Collectors.toList());
+//    }
+//
+//
+//    @Override
+//    public List<EmployeeBlockStatusDto> getFilteredStatus(
+//            Boolean filled,
+//            String status,
+//            String search
+//    ) {
+//        return getAllStatus().stream()
+//                .filter(dto -> filled == null || blockMatch(dto, filled))
+//                .filter(dto -> status == null || dto.getCurrentStatus().equalsIgnoreCase(status))
+//                .filter(dto -> search == null || dto.getFullName().toLowerCase().contains(search.toLowerCase()))
+//                .collect(Collectors.toList());
+//    }
+//
+//    @Override
+//    public List<EmployeeBlockStatusDto> getFilteredStatus(Boolean personalData, Boolean companyData, Boolean qualificationData,
+//                                                          Boolean financeData, Boolean inventoryData, Boolean accessData, Boolean sapNumber) {
+//        return getAllStatus().stream()
+//                .filter(dto -> personalData == null || dto.isPersonalDataFilled() == personalData)
+//                .filter(dto -> companyData == null || dto.isCompanyDataFilled() == companyData)
+//                .filter(dto -> qualificationData == null || dto.isQualificationDataFilled() == qualificationData)
+//                .filter(dto -> financeData == null || dto.isFinanceDataFilled() == financeData)
+//                .filter(dto -> inventoryData == null || dto.isInventoryDataFilled() == inventoryData)
+//                .filter(dto -> accessData == null || dto.isAccessDataFilled() == accessData)
+//                .filter(dto -> sapNumber == null || dto.isSapNumberFilled() == sapNumber)
+//                .toList();
+//    }
+//
+//
+//    private boolean blockMatch(EmployeeBlockStatusDto dto, boolean filled) {
+//        return dto.isPersonalDataFilled() == filled ||
+//                dto.isCompanyDataFilled() == filled ||
+//                dto.isQualificationDataFilled() == filled ||
+//                dto.isFinanceDataFilled() == filled ||
+//                dto.isInventoryDataFilled() == filled ||
+//                dto.isAccessDataFilled() == filled ||
+//                dto.isSapNumberFilled() == filled;
+//    }
+//
+//    private EmployeeBlockStatusDto mapToBlockStatusDto(
+//            EmployeeProfile profile,
+//            ContractInfo contract,
+//            Inventory inventory,
+//            AccessData access
+//    ) {
+//        EmployeeBlockStatusDto dto = new EmployeeBlockStatusDto();
+//        dto.setId(profile.getId());
+//        dto.setFullName(profile.getFirstName() + " " + profile.getLastName());
+//
+//        // Проверка блоков
+//        dto.setPersonalDataFilled(isPersonalDataFilled(profile));
+//        dto.setCompanyDataFilled(isCompanyDataFilled(profile));
+//        dto.setQualificationDataFilled(isQualificationDataFilled(profile));
+//        dto.setFinanceDataFilled(isFinanceDataFilled(contract));
+//        dto.setInventoryDataFilled(isInventoryDataFilled(inventory));
+//        dto.setAccessDataFilled(isAccessDataFilled(access));
+//        dto.setSapNumberFilled(access != null && notBlank(access.getSapNumber()));
+//        dto.setHrCompleted(progress != null && progress.getHrStatus() == COMPLETED);
+//        dto.setKlCompleted(progress != null && progress.getKlStatus() == COMPLETED);
+//        dto.setItCompleted(progress != null && progress.getItStatus() == COMPLETED);
+//        dto.setAccessFinalCompleted(progress != null && progress.getAccessFinalStatus() == COMPLETED);
+//
+//
+//        dto.setCurrentStatus(resolveStatus(dto));
+//        return dto;
+//    }
+//
+//    private boolean isPersonalDataFilled(EmployeeProfile profile) {
+//        return notBlank(profile.getFirstName()) &&
+//                notBlank(profile.getLastName()) &&
+//                profile.getGender() != null &&
+//                profile.getBirthDate() != null &&
+//                notBlank(profile.getResidence()) &&
+//                notBlank(profile.getStreet()) &&
+//                notBlank(profile.getHouseNumber()) &&
+//                notBlank(profile.getPostalCode()) &&
+//                notBlank(profile.getPhonePrivate());
+//    }
+//
+//    private boolean isCompanyDataFilled(EmployeeProfile profile) {
+//        return profile.getStatus() != null &&
+//                profile.getDepartment() != null &&
+//                profile.getStartDate() != null &&
+//                profile.getLocation() != null;
+//    }
+//
+//    private boolean isQualificationDataFilled(EmployeeProfile profile) {
+//        return profile.getPosition() != null &&
+//                profile.getCertifications() != null && !profile.getCertifications().isEmpty();
+//    }
+//
+//    private boolean isFinanceDataFilled(ContractInfo contract) {
+//        return contract != null &&
+//                contract.getContractType() != null &&
+//                contract.getPaymentType() != null &&
+//                contract.getProbation() != null &&
+//                contract.getWorkingDaysPerWeek() != null &&
+//                contract.getWorkingHoursPerWeek() != null &&
+//                contract.getFixedSalaryDuringProbation() != null &&
+//                contract.getFixedSalaryAfterProbation() != null &&
+//                contract.getVariableSalaryDuringProbation() != null &&
+//                contract.getVariableSalaryAfterProbation() != null &&
+//                contract.getBonusDuringProbation() != null &&
+//                contract.getBonusAfterProbation() != null;
+//    }
+//
+//    private boolean isInventoryDataFilled(Inventory inventory) {
+//        return inventory != null &&
+//                inventory.getCommunication() != null &&
+//                inventory.getHardwareItems() != null && !inventory.getHardwareItems().isEmpty();
+//    }
+//
+//    private boolean isAccessDataFilled(AccessData access) {
+//        return access != null &&
+//                notBlank(access.getNameAbbreviation()) &&
+//                notBlank(access.getPersonnelNumber()) &&
+//                notBlank(access.getSapNumber()) &&
+//                notBlank(access.getEmail()) &&
+//                notBlank(access.getBusinessPhone());
+//    }
+//
+//    private boolean dtoField(Object o) {
+//        if (o instanceof String s) return s != null && !s.isBlank();
+//        if (o instanceof Collection<?> c) return c != null && !c.isEmpty();
+//        return o != null;
+//    }
+//
+//    private boolean notBlank(String value) {
+//        return value != null && !value.trim().isEmpty();
+//    }
+//
+//    private String resolveStatus(EmployeeBlockStatusDto dto) {
+//        if (!dto.isPersonalDataFilled() || !dto.isCompanyDataFilled()) return "Recruiting";
+//        if (!dto.isQualificationDataFilled()) return "Bereichsleiter";
+//        if (!dto.isAccessDataFilled()) return "IT";
+//        if (!dto.isSapNumberFilled()) return "KL";
+//        return "Complete";
+//    }
+//
+//    // Статус по ролям
+//    private String resolveStatus(EmployeeProfile p, AccessData access, ContractInfo contract) {
+//        if (!isPersonalDataFilled(p) || !isCompanyDataFilled(p)) return "Recruiting";
+//        if (access == null || !dtoField(access.getPersonnelNumber()) || !dtoField(access.getNameAbbreviation())) return "HR";
+//        if (access == null || !dtoField(access.getEmail()) || !dtoField(access.getBusinessPhone())) return "IT";
+//        if (access == null || !dtoField(access.getSapNumber())) return "KL";
+//        if (!isQualificationDataFilled(p)) return "Bereichsleiter";
+//        return "Complete";
+//    }
+//
+//    public List<EmployeeBlockStatusDto> getStartedNotCompletedForRole(String role) {
+//        List<EmployeeProfile> profiles = profileRepository.findAll();
+//        return profiles.stream()
+//                .map(p -> {
+//                    EmployeeBlockProgress progress = blockProgressRepository.findById(p.getId()).orElse(null);
+//                    if (progress == null) return null;
+//
+//                    boolean relevant = switch (role.toLowerCase()) {
+//                        case "recruiting" -> progress.getPersonalStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+//                        case "bereichsleiter" -> progress.getQualificationStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+//                        case "it" -> progress.getInventoryStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+//                        case "hr" -> progress.getAccessStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+//                        case "kl" -> progress.getSapStatus() == EmployeeBlockProgress.BlockStatus.STARTED;
+//                        default -> false;
+//                    };
+//
+//                    boolean completed = switch (role.toLowerCase()) {
+//                        case "recruiting" -> progress.getPersonalStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+//                        case "bereichsleiter" -> progress.getQualificationStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+//                        case "it" -> progress.getInventoryStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+//                        case "hr" -> progress.getAccessStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+//                        case "kl" -> progress.getSapStatus() == EmployeeBlockProgress.BlockStatus.COMPLETED;
+//                        default -> true;
+//                    };
+//
+//                    if (!relevant || completed) return null;
+//
+//                    ContractInfo contract = contractInfoRepository.findById(p.getId()).orElse(null);
+//                    Inventory inventory = inventoryRepository.findById(p.getId()).orElse(null);
+//                    AccessData access = accessDataRepository.findById(p.getId()).orElse(null);
+//                    return mapToBlockStatusDto(p, contract, inventory, access);
+//                })
+//                .filter(e -> e != null)
+//                .collect(Collectors.toList());
+//    }
 
 //    blockProgressService.markStarted(employeeId, "personal"); // при открытии формы
 //    blockProgressService.markCompleted(employeeId, "personal"); // при сохранении
@@ -384,5 +657,4 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
 
 
-}
 

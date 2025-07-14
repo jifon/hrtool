@@ -31,6 +31,17 @@ public class InventoryController {
     public BaseResponse<InventoryDto> update(@PathVariable Long id, @RequestBody InventoryDto dto) {
         return new BaseResponse<>(true, "Updated", service.update(id, dto));
     }
+
+    @PutMapping("/by-employee/{employeeId}")
+    public BaseResponse<InventoryDto> updateByEmployee(@PathVariable Long employeeId, @RequestBody InventoryDto dto) {
+        return new BaseResponse<>(true, "Updated", service.updateByEmployeeId(employeeId, dto));
+    }
+
+    @GetMapping("/by-employee/{employeeId}")
+    public BaseResponse<InventoryDto> getByEmployee(@PathVariable Long employeeId) {
+        return new BaseResponse<>(true, "OK", service.getByEmployeeId(employeeId));
+    }
+
     @DeleteMapping("/{id}")
     public BaseResponse<String> delete(@PathVariable Long id) {
         service.delete(id);

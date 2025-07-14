@@ -3,4 +3,12 @@ package com.example.hrtool.repository;
 import com.example.hrtool.model.Inventory;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface InventoryRepository extends JpaRepository<Inventory, Long> {}
+import java.util.List;
+import java.util.Optional;
+
+public interface InventoryRepository extends JpaRepository<Inventory, Long> {
+    Optional<Inventory> findByEmployee_Id(Long employeeId);
+
+}
+
+
