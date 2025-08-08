@@ -26,11 +26,11 @@ public interface EmployeeStatusService {
 
 
 
-    List<EmployeeBlockStatusDto> getFilteredStatus(
-            Boolean filled,
-            String status,
-            String search
-    );
+//    List<EmployeeBlockStatusDto> getFilteredStatus(
+//            Boolean filled,
+//            String status,
+//            String search
+//    );
 
     List<EmployeeBlockStatusDto> getFilteredStatus(Boolean personalData, Boolean companyData, Boolean qualificationData,
                                                    Boolean financeData, Boolean inventoryData, Boolean accessData, Boolean sapNumber);
@@ -38,6 +38,9 @@ public interface EmployeeStatusService {
     List<EmployeeBlockStatusDto> getStatusByRole(String role);
 
     List<EmployeeBlockStatusDto> getAdvancedFilteredStatus(String role, String name, Boolean personalData, Boolean companyData, Boolean qualificationData, Boolean financeData, Boolean inventoryData, Boolean accessData, Boolean sapNumber);
+
+
+    void handleManualAdvance(Long id, String role);
 
 //    List<EmployeeBlockStatusDto> getFilteredStatus(
 //            Boolean filled,

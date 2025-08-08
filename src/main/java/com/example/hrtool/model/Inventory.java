@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Optional;
 
 @Entity
-@Data
+@Getter
+@Setter
+@ToString(exclude = {"hardwareItems", "softwareItems"})
 @NoArgsConstructor
 @AllArgsConstructor
 public class Inventory {
