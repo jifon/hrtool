@@ -2,14 +2,12 @@ package com.example.hrtool.controller;
 
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
 import com.example.hrtool.service.EmployeeStatusService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -35,7 +33,7 @@ public class EmployeeStatusController {
 //        return ResponseEntity.ok(result);
 //    }
 
-
+    @Operation(summary = "Get statuses from related to me", description = "Returns all statuses of employees.")
     @GetMapping
     public ResponseEntity<List<EmployeeBlockStatusDto>> getEmployeeStatusesByRole(Authentication authentication) {
         String role = authentication.getAuthorities().stream()
@@ -70,6 +68,7 @@ public class EmployeeStatusController {
                 .toList();
     }
 
+    @Operation(summary = "Get all statuses", description = "Returns all statuses of employees.")
     @GetMapping("/advanced")
     public List<EmployeeBlockStatusDto> getAdvancedFilteredStatus(
             @RequestParam(required = false) String role,
@@ -85,5 +84,50 @@ public class EmployeeStatusController {
         return service.getAdvancedFilteredStatus(role, name, personalData, companyData, qualificationData,
                 financeData, inventoryData, accessData, sapNumber);
     }
+
+//    @PostMapping("/employees/{id}/advance")
+//    public ResponseEntity<?> advanceToNextStep(@PathVariable Long id) {
+//        boolean success = service.advanceIfValid(id);
+//        if (success) {
+//            return ResponseEntity.ok().build();
+//        } else {
+//            return ResponseEntity.badRequest().body("Nicht alle erforderlichen Felder sind ausgefüllt.");
+//        }
+//    }
+
+
+//    @PostMapping("/{id}/advance")
+//    public ResponseEntity<?> advanceToNext(@PathVariable Long id, Authentication auth) {
+//        String currentRole = auth.getAuthorities().stream()
+//                .map(GrantedAuthority::getAuthority)
+//                .map(r -> r.replace("ROLE_", ""))
+//                .findFirst().orElse(null);
+//
+//        try {
+//            service.advanceToNextStep(id, currentRole);
+//            return ResponseEntity.ok().build();
+//        } catch (IllegalStateException e) {
+//            return ResponseEntity.badRequest().body(e.getMessage());
+//        }
+//    }
+
+    @PostMapping("/{id}/advance")
+    public ResponseEntity<?> advanceManual(@PathVariable Long id, Authentication auth) {
+        String role = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(r -> r.replace("ROLE_", ""))
+                .findFirst().orElse(null);
+        try {
+            service.handleManualAdvance(id, role);
+            return ResponseEntity.ok().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+
+
+
+
 }
 

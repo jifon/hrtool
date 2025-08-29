@@ -23,6 +23,10 @@ public class EmployeeProfile {
     @Column(nullable = false, updatable = false)
     private Long id;
 
+    @Column(name = "current_assigned_role")
+    private String currentAssignedRole;
+
+
     private String firstName;
     private String lastName;
 

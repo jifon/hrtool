@@ -8,40 +8,74 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EmployeeBlockProgress {
+//
+//    @Id
+//    private Long employeeId;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus personalStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus companyStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus qualificationStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus financeStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus inventoryStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus accessStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus sapStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus hrStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus kaufStatus = BlockStatus.NOT_STARTED;
+//
+//    @Enumerated(EnumType.STRING)
+//    private BlockStatus itStatus = BlockStatus.NOT_STARTED;
+//
 
     @Id
     private Long employeeId;
 
     @Enumerated(EnumType.STRING)
-    private BlockStatus personalStatus = BlockStatus.NOT_STARTED;
+    private BlockStatus hrStatus = BlockStatus.STARTED;
 
     @Enumerated(EnumType.STRING)
-    private BlockStatus companyStatus = BlockStatus.NOT_STARTED;
+    private BlockStatus kaufStatus = BlockStatus.STARTED;
 
     @Enumerated(EnumType.STRING)
-    private BlockStatus qualificationStatus = BlockStatus.NOT_STARTED;
+    private BlockStatus itStatus = BlockStatus.STARTED;
 
     @Enumerated(EnumType.STRING)
-    private BlockStatus financeStatus = BlockStatus.NOT_STARTED;
+    private BlockStatus accessStatus = BlockStatus.STARTED;
 
-    @Enumerated(EnumType.STRING)
-    private BlockStatus inventoryStatus = BlockStatus.NOT_STARTED;
+    @Column(columnDefinition = "boolean default false")
+    private boolean assignedToHr;
 
-    @Enumerated(EnumType.STRING)
-    private BlockStatus accessStatus = BlockStatus.NOT_STARTED;
+    @Column(columnDefinition = "boolean default false")
+    private boolean assignedToKaufl;
 
-    @Enumerated(EnumType.STRING)
-    private BlockStatus sapStatus = BlockStatus.NOT_STARTED;
+    @Column(columnDefinition = "boolean default false")
+    private boolean assignedToIt;
 
-    @Enumerated(EnumType.STRING)
-    private BlockStatus hrStatus = BlockStatus.NOT_STARTED;
+    // геттеры и сеттеры
 
-    @Enumerated(EnumType.STRING)
-    private BlockStatus kaufStatus = BlockStatus.NOT_STARTED;
+    public boolean isHrStatusCompleted() {
+        return hrStatus == BlockStatus.COMPLETED;
+    }
 
-    @Enumerated(EnumType.STRING)
-    private BlockStatus itStatus = BlockStatus.NOT_STARTED;
-
+    public boolean isKaufStatusCompleted() {
+        return kaufStatus == BlockStatus.COMPLETED;
+    }
     public enum BlockStatus {
         NOT_STARTED,
         STARTED,

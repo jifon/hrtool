@@ -1,6 +1,10 @@
 package com.example.hrtool.dto;
 
+import jakarta.persistence.Column;
 import lombok.Data;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Data
 public class EmployeeBlockStatusDto {
@@ -11,13 +15,60 @@ public class EmployeeBlockStatusDto {
     private boolean qualificationDataFilled;
     private boolean financeDataFilled;
     private boolean inventoryDataFilled;
+    private boolean inventoryNrFilled;
     private boolean accessDataFilled;
+    private boolean accessFinalCompleted;
     private boolean sapNumberFilled;
-    private String currentStatus;
+    private Set<String> currentStatuses = new HashSet<>();
     private boolean hrCompleted;
     private boolean klCompleted;
     private boolean itCompleted;
 
-    public void setHrCompleted(boolean b) {
+    private boolean assignedToHr;
+
+    private boolean assignedToKaufl;
+
+    private boolean assignedToIt;
+
+    private boolean hrAccessFilled;
+    private boolean klAccessFilled;
+    private boolean itAccessFilled;
+
+    public boolean isHrAccessFilled() {
+        return hrAccessFilled;
     }
+
+    public void setHrAccessFilled(boolean hrAccessFilled) {
+        this.hrAccessFilled = hrAccessFilled;
+    }
+
+    public boolean isKlAccessFilled() {
+        return klAccessFilled;
+    }
+
+    public void setKlAccessFilled(boolean klAccessFilled) {
+        this.klAccessFilled = klAccessFilled;
+    }
+
+    public boolean isItAccessFilled() {
+        return itAccessFilled;
+    }
+
+    public void setItAccessFilled(boolean itAccessFilled) {
+        this.itAccessFilled = itAccessFilled;
+    }
+
+    public boolean isInventoryNrFilled() {
+        return inventoryNrFilled;
+    }
+
+    public void setInventoryNrFilled(boolean inventoryNrFilled) {
+        this.inventoryNrFilled = inventoryNrFilled;
+    }
+
+
+
+
+
+
 }
