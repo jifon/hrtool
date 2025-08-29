@@ -27,7 +27,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
     @Override
     public List<EmployeeBlockStatusDto> getAllStatus() {
-        return profileRepository.findAll().stream()
+        return profileRepository.findAllByProcessingAbortedFalse().stream()
                 .map(this::buildStatusDto)
                 .collect(Collectors.toList());
     }
@@ -128,7 +128,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
     @Override
     public List<EmployeeBlockStatusDto> getStatusByRole(String role) {
-        return profileRepository.findAll().stream()
+        return profileRepository.findAllByProcessingAbortedFalse().stream()
                 .map(this::buildStatusDto)
                 .filter(dto -> dto.getCurrentStatuses().stream().anyMatch(r -> r.equalsIgnoreCase(role))
                 )

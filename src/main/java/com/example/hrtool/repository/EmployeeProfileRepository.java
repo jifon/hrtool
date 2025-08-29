@@ -31,5 +31,8 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
     List<EmployeeProfile> findAllHandledBy(@Param("user") SystemUser user);
 
     List<EmployeeProfile> findByProcessingAbortedTrue();
+
+    List<EmployeeProfile> findAllByProcessingAbortedFalse();
+
 }
 
