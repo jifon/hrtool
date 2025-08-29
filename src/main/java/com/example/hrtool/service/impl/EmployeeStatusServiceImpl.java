@@ -1,5 +1,6 @@
 package com.example.hrtool.service.impl;
 
+import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.model.*;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeStatusService;
@@ -306,6 +307,28 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         return isAccessPartFilledByHr(access)
                 && isAccessPartFilledByKaufl(access)
                 && isAccessPartFilledByIt(access);
+    }
+
+    @Override
+    public BlockCompletionStatusDto getCompletionStatusByEmployeeId(Long employeeId) {
+        EmployeeProfile profile = profileRepository.findById(employeeId)
+                .orElseThrow(() -> new IllegalArgumentException("Not found"));
+
+        EmployeeBlockStatusDto dto = buildStatusDto(profile);
+
+        BlockCompletionStatusDto status = new BlockCompletionStatusDto();
+        status.setPersonal(dto.isPersonalDataFilled());
+        status.setCompany(dto.isCompanyDataFilled());
+        status.setQualification(dto.isQualificationDataFilled());
+        status.setFinance(dto.isFinanceDataFilled());
+
+        boolean inventoryOk = dto.isInventoryDataFilled() && dto.isInventoryNrFilled();
+        status.setInventory(inventoryOk);
+
+        boolean accessOk = dto.isHrAccessFilled() && dto.isAccessDataFilled() && dto.isSapNumberFilled();
+        status.setAccess(accessOk);
+
+        return status;
     }
 
 
