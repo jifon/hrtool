@@ -33,4 +33,12 @@ public class GenderOptionController {
     public void delete(@PathVariable Long id) {
         repository.deleteById(id);
     }
+
+    @PutMapping("/{id}")
+    public GenderOption update(@PathVariable Long id, @RequestBody GenderOption updated) {
+        return repository.findById(id).map(option -> {
+            option.setValue(updated.getValue());
+            return repository.save(option);
+        }).orElseThrow(() -> new RuntimeException("Gender not found"));
+    }
 }

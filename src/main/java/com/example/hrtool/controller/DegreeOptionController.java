@@ -30,5 +30,13 @@ public class DegreeOptionController {
     public void delete(@PathVariable Long id) {
         repository.deleteById(id);
     }
+
+    @PutMapping("/{id}")
+    public DegreeOption update(@PathVariable Long id, @RequestBody DegreeOption updated) {
+        return repository.findById(id).map(option -> {
+            option.setValue(updated.getValue());
+            return repository.save(option);
+        }).orElseThrow(() -> new RuntimeException("Degree not found"));
+    }
 }
 
