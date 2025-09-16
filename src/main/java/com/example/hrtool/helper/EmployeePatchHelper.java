@@ -3,14 +3,9 @@ package com.example.hrtool.helper;
 
 import com.example.hrtool.dto.EmployeeProfileDto;
 import com.example.hrtool.model.EmployeeProfile;
-import com.example.hrtool.model.enums.Degree;
-import com.example.hrtool.model.enums.Gender;
 import com.example.hrtool.model.enums.Status;
 import com.example.hrtool.model.enums.SubStatus;
-import com.example.hrtool.repository.CertificationRepository;
-import com.example.hrtool.repository.DepartmentRepository;
-import com.example.hrtool.repository.LocationRepository;
-import com.example.hrtool.repository.PositionRepository;
+import com.example.hrtool.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +18,8 @@ import java.util.HashSet;
 public class EmployeePatchHelper {
 
     private final DepartmentRepository departmentRepository;
+    private final GenderOptionRepository genderOptionRepository;
+    private final DegreeOptionRepository degreeOptionRepository;
     private final LocationRepository locationRepository;
     private final PositionRepository positionRepository;
     private final CertificationRepository certificationRepository;
@@ -30,15 +27,16 @@ public class EmployeePatchHelper {
     public void patchEntity(EmployeeProfile entity, EmployeeProfileDto dto) {
         if (dto.getFirstName() != null) entity.setFirstName(dto.getFirstName());
         if (dto.getLastName() != null) entity.setLastName(dto.getLastName());
-        if (dto.getGender() != null) {
-            String genderInput = dto.getGender().toUpperCase().replace("Ä", "AE");
-            try {
-                entity.setGender(Gender.valueOf(genderInput));
-            } catch (IllegalArgumentException e) {
-                throw new RuntimeException("Ungültiger Wert für Geschlecht: " + dto.getGender());
-            }
-        }
-//        if (dto.getGender() != null) entity.setGender(Gender.valueOf(dto.getGender()));
+//        if (dto.getGender() != null) {
+//            String genderInput = dto.getGender().toUpperCase().replace("Ä", "AE");
+//            try {
+//                entity.setGender(Gender.valueOf(genderInput));
+//            } catch (IllegalArgumentException e) {
+//                throw new RuntimeException("Ungültiger Wert für Geschlecht: " + dto.getGender());
+//            }
+//        }
+        if (dto.getGenderId() != null && dto.getGenderId() > 0)
+            entity.setGender(genderOptionRepository.findById(dto.getGenderId()).orElse(null));
         if (dto.getEmail() != null) entity.setEmail(dto.getEmail());
         if (dto.getBirthDate() != null && !dto.getBirthDate().isBlank()) {
             try {
@@ -50,16 +48,18 @@ public class EmployeePatchHelper {
 //        if (dto.getBirthDate() != null) entity.setBirthDate(LocalDate.parse(dto.getBirthDate()));
         if (dto.getResidence() != null) entity.setResidence(dto.getResidence());
         if (dto.getPhonePrivate() != null) entity.setPhonePrivate(dto.getPhonePrivate());
-        if (dto.getDegree() != null && !dto.getDegree().isBlank()) {
-            String degreeInput = dto.getDegree().trim();
-            if (!degreeInput.equals("-")) {
-                try {
-                    entity.setDegree(Degree.valueOf(degreeInput));
-                } catch (IllegalArgumentException e) {
-                    throw new RuntimeException("Ungültiger Wert für Abschluss: " + degreeInput);
-                }
-            }
-        }
+//        if (dto.getDegree() != null && !dto.getDegree().isBlank()) {
+//            String degreeInput = dto.getDegree().trim();
+//            if (!degreeInput.equals("-")) {
+//                try {
+//                    entity.setDegree(Degree.valueOf(degreeInput));
+//                } catch (IllegalArgumentException e) {
+//                    throw new RuntimeException("Ungültiger Wert für Abschluss: " + degreeInput);
+//                }
+//            }
+//        }
+        if (dto.getDegreeId() != null && dto.getDegreeId() > 0)
+            entity.setDegree(degreeOptionRepository.findById(dto.getDegreeId()).orElse(null));
 
         if (dto.getStatus() != null) entity.setStatus(Status.valueOf(dto.getStatus()));
         if (dto.getSubStatus() != null && !dto.getSubStatus().isBlank()) {

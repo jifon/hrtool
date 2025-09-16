@@ -15,7 +15,8 @@ public class EmployeeProfileDto {
     private String lastName;
     private String email;
     private String nameAbbreviation;
-    private String gender;
+//    private String gender;
+    private Long genderId;
     private String birthDate;
     private String residence;
     private String postalCode;
@@ -24,7 +25,7 @@ public class EmployeeProfileDto {
     private String titleIfTeamLeader;
     private LocalDate startDate;
     private String phonePrivate;
-    private String degree;
+    private Long degreeId;
     private String linkedinUrl;
 
 
