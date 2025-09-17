@@ -2,8 +2,6 @@ package com.example.hrtool.controller;
 
 import com.example.hrtool.model.options.GenderOption;
 import com.example.hrtool.repository.GenderOptionRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

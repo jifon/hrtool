@@ -12,5 +12,10 @@ public interface SystemUserService {
     // SystemUserService.java
     List<SystemUserDto> getAllUsers();
 
+    SystemUserDto getCurrentUser(String username);
+
+    SystemUserDto updateCurrentUser(String username, SystemUserDto dto);
+
+    boolean updateOwnProfile(String email, SystemUserDto dto);
 }
 

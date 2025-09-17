@@ -15,7 +15,7 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") // для всех эндпоинтов
                         .allowedOrigins("http://localhost:4200") // только ваш Angular фронт
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // допустимые методы
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // допустимые методы
                         .allowedHeaders("*") // разрешаем все заголовки
                         .allowCredentials(true); // если нужно работать с куки и авторизацией
             }

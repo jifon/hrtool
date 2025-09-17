@@ -1,17 +1,16 @@
 package com.example.hrtool.controller;
 
-import com.example.hrtool.dto.EmployeeProfileDto;
 import com.example.hrtool.dto.SystemUserDto;
 import com.example.hrtool.dto.UserNameEmailDto;
 import com.example.hrtool.payload.BaseResponse;
 import com.example.hrtool.service.SystemUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -34,5 +33,27 @@ public class SystemUserController {
         return new BaseResponse<>(true, "OK", users);
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<SystemUserDto> getCurrentUser(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(service.getCurrentUser(userDetails.getUsername()));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<SystemUserDto> updateCurrentUser(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody SystemUserDto dto
+    ) {
+        return ResponseEntity.ok(service.updateCurrentUser(userDetails.getUsername(), dto));
+    }
+
+    @PatchMapping("/me")
+    public ResponseEntity<?> updateOwnProfile(@RequestBody SystemUserDto dto, Principal principal) {
+        boolean updated = service.updateOwnProfile(principal.getName(), dto);
+        if (updated) {
+            return ResponseEntity.ok(new BaseResponse<>(true, "Profil aktualisiert", null));
+        } else {
+            return ResponseEntity.status(400).body(new BaseResponse<>(false, "Fehler beim Speichern", null));
+        }
+    }
 
 }
