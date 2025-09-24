@@ -1,10 +1,10 @@
 package com.example.hrtool.model;
 
 
-import com.example.hrtool.model.enums.Status;
-import com.example.hrtool.model.enums.SubStatus;
 import com.example.hrtool.model.options.DegreeOption;
 import com.example.hrtool.model.options.GenderOption;
+import com.example.hrtool.model.options.StatusOption;
+import com.example.hrtool.model.options.SubStatusOption;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -48,11 +48,11 @@ public class EmployeeProfile {
     @ManyToOne
     private DegreeOption degree;
 
-    @Enumerated(EnumType.STRING)
-    private Status status;
+    @ManyToOne
+    private StatusOption status;
 
-    @Enumerated(EnumType.STRING)
-    private SubStatus subStatus;
+    @ManyToOne
+    private SubStatusOption subStatus;
 
     @ManyToOne
     private Department department;

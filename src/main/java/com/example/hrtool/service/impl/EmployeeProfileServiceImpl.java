@@ -26,6 +26,9 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     private final CertificationRepository certificationRepository;
     private final EmployeePatchHelper employeePatchHelper;
     private final SystemUserRepository userRepo;
+    private final StatusOptionRepository statusOptionRepository;
+    private final SubStatusOptionRepository subStatusOptionRepository;
+
 
     @Override
     public Long createEmptyProfile() {
@@ -209,7 +212,6 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         dto.setFirstName(entity.getFirstName());
         dto.setLastName(entity.getLastName());
 
-//        dto.setGender(entity.getGender() != null ? entity.getGender().name() : null);
         dto.setGenderId(entity.getGender() != null ? entity.getGender().getId() : null);
         dto.setBirthDate(entity.getBirthDate() != null ? entity.getBirthDate().toString() : null);
         dto.setLinkedinUrl(entity.getLinkedinUrl());
@@ -223,13 +225,12 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         dto.setPhonePrivate(entity.getPhonePrivate());
 
         dto.setDegreeId(entity.getDegree() != null ? entity.getDegree().getId() : null);
-        dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
-        dto.setSubStatus(entity.getSubStatus() != null ? entity.getSubStatus().name() : null);
-
         dto.setDepartmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null);
         dto.setLocationId(entity.getLocation() != null ? entity.getLocation().getId() : null);
         dto.setPositionId(entity.getPosition() != null ? entity.getPosition().getId() : null);
         dto.setCreatedById(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null);
+        dto.setStatusId(entity.getStatus() != null ? entity.getStatus().getId() : null);
+        dto.setSubStatusId(entity.getSubStatus() != null ? entity.getSubStatus().getId() : null);
 
         dto.setCertificationIds(entity.getCertifications() != null
                 ? entity.getCertifications().stream().map(Certification::getId).collect(Collectors.toList())

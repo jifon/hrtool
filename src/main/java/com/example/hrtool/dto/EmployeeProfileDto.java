@@ -30,8 +30,8 @@ public class EmployeeProfileDto {
 
 
     // Betriebliche Daten
-    private String status;
-    private String subStatus;
+    private Long statusId;
+    private Long subStatusId;
     private Long departmentId;
     private Long locationId;
     private Long createdById;
