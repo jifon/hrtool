@@ -1,0 +1,7 @@
+.idea
+.gitignore
+.git
+.editorconfig
+*.zip
+**/test
+docker-compose.yml

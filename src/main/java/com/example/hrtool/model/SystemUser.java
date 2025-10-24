@@ -46,6 +46,6 @@ public class SystemUser {
 
 
     public enum Role {
-        HR, RECRUITING, BEREICHSLEITER, IT, KL, MARKETING, ADMIN
+        OTHERS, HR, RECRUITING, BEREICHSLEITER, IT, KL, MARKETING, ADMIN
     }
 }
