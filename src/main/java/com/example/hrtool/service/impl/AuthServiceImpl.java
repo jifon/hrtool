@@ -8,6 +8,7 @@ import com.example.hrtool.model.SystemUser;
 import com.example.hrtool.repository.SystemUserRepository;
 import com.example.hrtool.security.JwtService;
 import com.example.hrtool.service.AuthService;
+import com.example.hrtool.service.BrokerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,6 +16,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.util.concurrent.TimeoutException;
 
 @Service
 @RequiredArgsConstructor
@@ -25,8 +29,10 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
+    private final BrokerService brokerService;
+
     @Override
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request) throws IOException, TimeoutException {
         SystemUser user = new SystemUser();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -37,6 +43,7 @@ public class AuthServiceImpl implements AuthService {
         repository.save(user);
 
         String token = jwtService.generateToken(toUserDetails(user));
+        brokerService.sendMessage(request);
         return new AuthResponse(token, user.getFullName(), user.getRole().toString() );
     }
 

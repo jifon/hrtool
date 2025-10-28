@@ -23,7 +23,7 @@ RUN ./mvnw dependency:resolve
 COPY src/ src
 
 #Port freigeben
-Expose 89
+Expose 80
 
 #App mit maven starten
 CMD ["./mvnw", "spring-boot:run"]
