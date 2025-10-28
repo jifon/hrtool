@@ -7,6 +7,6 @@ import java.util.concurrent.TimeoutException;
 
 public interface BrokerService {
 
-    String sendMessage(RegisterRequest message) throws IOException, TimeoutException;
+    String sendMessage(RegisterRequest message);
 
 }

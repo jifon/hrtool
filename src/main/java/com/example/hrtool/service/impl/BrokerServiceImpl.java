@@ -16,10 +16,10 @@ import java.util.concurrent.TimeoutException;
 @Service
 public class BrokerServiceImpl implements BrokerService {
 
-    private final String EXCHANGE_NAME = "logs";
+    private final String EXCHANGE_NAME = "newAccount";
 
     @Override
-    public String sendMessage(RegisterRequest request) throws IOException, TimeoutException {
+    public String sendMessage(RegisterRequest request) {
         ConnectionFactory factory = new ConnectionFactory();
         factory.setHost("localhost");
         try (Connection connection = factory.newConnection();
@@ -31,7 +31,10 @@ public class BrokerServiceImpl implements BrokerService {
             String message = mapper.writeValueAsString(request);
 
             channel.basicPublish(EXCHANGE_NAME, "", null, message.getBytes("UTF-8"));
-            System.out.println(" [x] Sent '" + message + "'");
+            //System.out.println(" [x] Sent '" + message + "'");
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+            e.printStackTrace();
         }
         return "test";
     }

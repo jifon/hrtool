@@ -32,7 +32,7 @@ public class AuthServiceImpl implements AuthService {
     private final BrokerService brokerService;
 
     @Override
-    public AuthResponse register(RegisterRequest request) throws IOException, TimeoutException {
+    public AuthResponse register(RegisterRequest request){
         SystemUser user = new SystemUser();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
