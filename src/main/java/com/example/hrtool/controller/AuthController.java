@@ -10,9 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
-import java.util.concurrent.TimeoutException;
-
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
@@ -21,13 +18,8 @@ public class AuthController {
     private final AuthService authService;
     private final BrokerService brokerService;
 
-    /*@PostMapping("/TestRabbitMQ")
-    public ResponseEntity<String> testRabbitMQ(@RequestBody RegisterRequest request) throws IOException, TimeoutException {
-        return ResponseEntity.ok(brokerService.sendMessage(request));
-    }*/
-
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) throws IOException, TimeoutException {
+    public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
 
         return ResponseEntity.ok(authService.register(request));
     }

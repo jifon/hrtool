@@ -17,9 +17,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
-import java.util.concurrent.TimeoutException;
-
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
