@@ -5,7 +5,6 @@ import com.example.hrtool.dto.AuthRequest;
 import com.example.hrtool.dto.AuthResponse;
 import com.example.hrtool.dto.RegisterRequest;
 import com.example.hrtool.service.AuthService;
-import com.example.hrtool.service.BrokerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
