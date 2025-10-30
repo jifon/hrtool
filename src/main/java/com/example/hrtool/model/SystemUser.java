@@ -16,8 +16,10 @@ import java.util.Set;
 @AllArgsConstructor
 public class SystemUser {
 
+    // generator muss einzigartig sein, damit die IDs auch wirklich sequentiell hoch gezählt werden.
+    // wenn das Gleiche im hr Backend der Fall ist, kann sicher gegangen werden, dass alle IDs einzigartig, aber für die gleichen Personen gleich sind
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "accountGenerator")
     @Column(nullable = false, updatable = false)
     private Long id;
 
