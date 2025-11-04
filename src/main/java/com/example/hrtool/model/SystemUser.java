@@ -4,9 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -16,10 +14,8 @@ import java.util.Set;
 @AllArgsConstructor
 public class SystemUser {
 
-    // generator muss einzigartig sein, damit die IDs auch wirklich sequentiell hoch gezählt werden.
-    // wenn das Gleiche im hr Backend der Fall ist, kann sicher gegangen werden, dass alle IDs einzigartig, aber für die gleichen Personen gleich sind
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "accountGenerator")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false, updatable = false)
     private Long id;
 
