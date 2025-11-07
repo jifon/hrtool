@@ -4,4 +4,4 @@
 .editorconfig
 *.zip
 **/test
-docker-compose.yml
+../hrtool-setup/Docker-Compose/HR_DB/docker-compose.yml
