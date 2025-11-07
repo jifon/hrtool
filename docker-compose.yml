@@ -9,17 +9,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-  #ttBackend:
-    #image: localhost/tt_backend
-    #container_name: TT_Backend
-    #ports:
-    #- "8090:8090"
-  hrBackend:
-    image: localhost/hr_backend
-    container_name: HR_Backend
-    ports:
-      - "8089:8089"
+      - pgdata_H:/var/lib/postgresql/data
 
 volumes:
-  pgdata:
+  pgdata_H:
