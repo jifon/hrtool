@@ -3,19 +3,37 @@ package com.example.hrtool.service.impl;
 import com.example.hrtool.dto.RegisterRequest;
 
 import com.example.hrtool.service.BrokerService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.rabbitmq.client.Channel;
-import com.rabbitmq.client.Connection;
-import com.rabbitmq.client.ConnectionFactory;
+import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class BrokerServiceImpl implements BrokerService {
 
-    private final String EXCHANGE_NAME = "newAccount";
+    private final String EXCHANGE_NAME = "newAccountExchange";
+    private final String ROUTING_KEY = "123";
+
+    private final RabbitTemplate rabbitTemplate;
+    private final ObjectMapper mapper;
 
     @Override
-    public String sendMessage(RegisterRequest request) {
+    public void publishNewAccount(RegisterRequest request){
+        String message = null;
+        try {
+            message = mapper.writeValueAsString(request);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+        rabbitTemplate.convertAndSend(EXCHANGE_NAME, ROUTING_KEY, message);
+    }
+
+
+
+    /*@Override
+    public void publishNewAccount(RegisterRequest request) {
         ConnectionFactory factory = new ConnectionFactory();
         factory.setHost("localhost");
         try (Connection connection = factory.newConnection();
@@ -32,6 +50,5 @@ public class BrokerServiceImpl implements BrokerService {
             System.err.println(e.getMessage());
             e.printStackTrace();
         }
-        return "test";
-    }
+    }*/
 }

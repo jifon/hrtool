@@ -40,7 +40,7 @@ public class AuthServiceImpl implements AuthService {
         repository.save(user);
 
         String token = jwtService.generateToken(toUserDetails(user));
-        brokerService.sendMessage(request);
+        brokerService.publishNewAccount(request);
         return new AuthResponse(token, user.getFullName(), user.getRole().toString() );
     }
 
