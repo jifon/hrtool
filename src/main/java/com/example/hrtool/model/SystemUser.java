@@ -12,10 +12,11 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@SequenceGenerator(name="systemUserGenerator", initialValue=1, allocationSize=1)
 public class SystemUser {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "systemUserGenerator")
     @Column(nullable = false, updatable = false)
     private Long id;
 
