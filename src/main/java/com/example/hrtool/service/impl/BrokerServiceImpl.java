@@ -35,7 +35,11 @@ public class BrokerServiceImpl implements BrokerService {
     /*@Override
     public void publishNewAccount(RegisterRequest request) {
         ConnectionFactory factory = new ConnectionFactory();
-        factory.setHost("localhost");
+        factory.setHost("rabbitmq");
+        factory.setUsername("app");
+        factory.setPassword("secret");
+        factory.setVirtualHost("/");
+
         try (Connection connection = factory.newConnection();
              Channel channel = connection.createChannel()) {
             channel.exchangeDeclare(EXCHANGE_NAME, "fanout");

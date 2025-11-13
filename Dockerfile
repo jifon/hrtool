@@ -24,6 +24,7 @@ COPY src/ src
 
 #Port freigeben
 Expose 80
+Expose 8089
 
 #App mit maven starten
 CMD ["./mvnw", "spring-boot:run"]
