@@ -1,6 +1,7 @@
 package com.example.hrtool.model;
 
 import com.example.hrtool.model.enums.*;
+import com.example.hrtool.model.options.VertragstypOption;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,8 +21,11 @@ public class ContractInfo {
     @OneToOne
     private EmployeeProfile employee;
 
-    @Enumerated(EnumType.STRING)
-    private Vertragstyp contractType;
+//    @Enumerated(EnumType.STRING)
+//    private Vertragstyp contractType;
+    @ManyToOne
+    private VertragstypOption contractType;
+
 
     @Enumerated(EnumType.STRING)
     private Vertragsart paymentType;

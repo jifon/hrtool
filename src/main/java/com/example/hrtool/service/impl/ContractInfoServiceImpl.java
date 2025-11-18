@@ -5,6 +5,7 @@ import com.example.hrtool.dto.ContractInfoDto;
 import com.example.hrtool.model.ContractInfo;
 import com.example.hrtool.repository.ContractInfoRepository;
 import com.example.hrtool.repository.EmployeeProfileRepository;
+import com.example.hrtool.repository.VertragstypOptionRepository;
 import com.example.hrtool.service.ContractInfoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class ContractInfoServiceImpl implements ContractInfoService {
     private final ContractInfoRepository repository;
     private final EmployeeProfileRepository employeeRepository;
+    private final VertragstypOptionRepository vertragstypOptionRepository;
 
     public List<ContractInfoDto> getAll() {
         return repository.findAll().stream().map(this::toDto).collect(Collectors.toList());
@@ -56,7 +58,13 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             return toDto(repository.save(newContract));
         }
 
-        existing.setContractType(dto.getContractType());
+        if (dto.getContractTypeId() != null) {
+            existing.setContractType(
+                    vertragstypOptionRepository.findById(dto.getContractTypeId())
+                            .orElseThrow(() -> new EntityNotFoundException("Vertragstyp not found"))
+            );
+        }
+
         existing.setPaymentType(dto.getPaymentType());
         existing.setProbation(dto.getProbation());
         existing.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());
@@ -76,7 +84,9 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         ContractInfoDto dto = new ContractInfoDto();
         dto.setId(e.getId());
         dto.setEmployeeId(e.getEmployee().getId());
-        dto.setContractType(e.getContractType());
+        dto.setContractTypeId(
+                e.getContractType() != null ? e.getContractType().getId() : null
+        );
         dto.setPaymentType(e.getPaymentType());
         dto.setProbation(e.getProbation());
         dto.setWorkingHoursPerWeek(e.getWorkingHoursPerWeek());
@@ -94,7 +104,13 @@ public class ContractInfoServiceImpl implements ContractInfoService {
     private ContractInfo toEntity(ContractInfoDto dto) {
         ContractInfo c = new ContractInfo();
         c.setEmployee(employeeRepository.findById(dto.getEmployeeId()).orElse(null));
-        c.setContractType(dto.getContractType());
+        if (dto.getContractTypeId() != null) {
+            c.setContractType(
+                    vertragstypOptionRepository.findById(dto.getContractTypeId())
+                            .orElseThrow(() -> new EntityNotFoundException("Vertragstyp not found"))
+            );
+        }
+
         c.setPaymentType(dto.getPaymentType());
         c.setProbation(dto.getProbation());
         c.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());

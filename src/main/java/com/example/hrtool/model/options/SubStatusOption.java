@@ -1,5 +1,6 @@
 package com.example.hrtool.model.options;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,6 +21,7 @@ public class SubStatusOption {
 
     @ManyToOne
     @JoinColumn(name = "status_id") // внешний ключ
+    @JsonBackReference
     private StatusOption parentStatus;
 }
 

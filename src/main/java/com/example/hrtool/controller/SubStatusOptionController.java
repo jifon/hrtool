@@ -38,7 +38,9 @@ public class SubStatusOptionController {
     public SubStatusOption update(@PathVariable Long id, @RequestBody SubStatusOption updated) {
         SubStatusOption existing = subRepo.findById(id).orElseThrow();
         existing.setValue(updated.getValue());
-        existing.setParentStatus(updated.getParentStatus());
+        if (updated.getParentStatus() != null) {
+            existing.setParentStatus(updated.getParentStatus());
+        }
         return subRepo.save(existing);
     }
 

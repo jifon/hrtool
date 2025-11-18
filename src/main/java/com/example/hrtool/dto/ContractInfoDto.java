@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 public class ContractInfoDto {
     private Long id;
     private Long employeeId;
-    private Vertragstyp contractType;
+    private Long contractTypeId;
     private Vertragsart paymentType;
     private Probezeit probation;
     private Integer workingHoursPerWeek;
