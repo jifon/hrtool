@@ -11,7 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/substatus-options")
 @RequiredArgsConstructor
-public class SubStatusOptionController {
+public class SubStatusController {
 
     private final SubStatusOptionRepository subRepo;
     private List<SubStatusOption> subStatusOptions;

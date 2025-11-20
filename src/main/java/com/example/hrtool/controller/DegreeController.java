@@ -8,11 +8,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/degree-options")
-public class DegreeOptionController {
+public class DegreeController {
 
     private final DegreeOptionRepository repository;
 
-    public DegreeOptionController(DegreeOptionRepository repository) {
+    public DegreeController(DegreeOptionRepository repository) {
         this.repository = repository;
     }
 

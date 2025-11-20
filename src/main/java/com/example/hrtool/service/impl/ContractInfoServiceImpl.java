@@ -3,9 +3,7 @@ package com.example.hrtool.service.impl;
 
 import com.example.hrtool.dto.ContractInfoDto;
 import com.example.hrtool.model.ContractInfo;
-import com.example.hrtool.repository.ContractInfoRepository;
-import com.example.hrtool.repository.EmployeeProfileRepository;
-import com.example.hrtool.repository.VertragstypOptionRepository;
+import com.example.hrtool.repository.*;
 import com.example.hrtool.service.ContractInfoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,21 +18,33 @@ public class ContractInfoServiceImpl implements ContractInfoService {
     private final ContractInfoRepository repository;
     private final EmployeeProfileRepository employeeRepository;
     private final VertragstypOptionRepository vertragstypOptionRepository;
+    private final VertragsartOptionRepository vertragsartOptionRepository;
+    private final ProbezeitOptionRepository probezeitOptionRepository;
+    private final WorkDaysOptionRepository workDaysOptionRepository;
+
 
     public List<ContractInfoDto> getAll() {
         return repository.findAll().stream().map(this::toDto).collect(Collectors.toList());
     }
+
+
     public ContractInfoDto getById(Long id) {
         return repository.findById(id).map(this::toDto).orElse(null);
     }
+
+
     public ContractInfoDto create(ContractInfoDto dto) {
         return toDto(repository.save(toEntity(dto)));
     }
+
+
     public ContractInfoDto update(Long id, ContractInfoDto dto) {
         ContractInfo entity = toEntity(dto);
         entity.setId(id);
         return toDto(repository.save(entity));
     }
+
+
     public void delete(Long id) {
         repository.deleteById(id);
     }
@@ -43,6 +53,7 @@ public class ContractInfoServiceImpl implements ContractInfoService {
     public ContractInfoDto getByEmployeeId(Long employeeId) {
         return repository.findByEmployeeId(employeeId).map(this::toDto).orElse(null);
     }
+
 
     @Override
     public ContractInfoDto updateByEmployeeId(Long employeeId, ContractInfoDto dto) {
@@ -65,10 +76,29 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             );
         }
 
-        existing.setPaymentType(dto.getPaymentType());
-        existing.setProbation(dto.getProbation());
+//        existing.setPaymentType(dto.getPaymentType());
+        if (dto.getPaymentTypeId() != null) {
+            existing.setPaymentType(
+                    vertragsartOptionRepository.findById(dto.getPaymentTypeId())
+                            .orElseThrow(() -> new EntityNotFoundException("Vertragsart not found"))
+            );
+        }
+
+//        existing.setProbation(dto.getProbation());
+        if (dto.getProbationId() != null) {
+            existing.setProbation(
+                    probezeitOptionRepository.findById(dto.getProbationId())
+                            .orElseThrow(() -> new EntityNotFoundException("Probezeit not found"))
+            );
+        }
         existing.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());
-        existing.setWorkingDaysPerWeek(dto.getWorkingDaysPerWeek());
+//        existing.setWorkingDaysPerWeek(dto.getWorkingDaysPerWeek());
+        if (dto.getWorkingDaysPerWeekId() != null) {
+            existing.setWorkingDaysPerWeek(
+                    workDaysOptionRepository.findById(dto.getWorkingDaysPerWeekId())
+                            .orElseThrow(() -> new EntityNotFoundException("WorkDays not found"))
+            );
+        }
         existing.setCompanyCar(dto.getCompanyCar());
         existing.setFixedSalaryDuringProbation(dto.getFixedSalaryDuringProbation());
         existing.setFixedSalaryAfterProbation(dto.getFixedSalaryAfterProbation());
@@ -80,6 +110,7 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         return toDto(repository.save(existing));
     }
 
+
     private ContractInfoDto toDto(ContractInfo e) {
         ContractInfoDto dto = new ContractInfoDto();
         dto.setId(e.getId());
@@ -87,10 +118,21 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         dto.setContractTypeId(
                 e.getContractType() != null ? e.getContractType().getId() : null
         );
-        dto.setPaymentType(e.getPaymentType());
-        dto.setProbation(e.getProbation());
+//        dto.setPaymentType(e.getPaymentType());
+        dto.setPaymentTypeId(
+                e.getContractType() != null ? e.getContractType().getId() : null
+        );
+//        dto.setProbation(e.getProbation());
+        dto.setProbationId(
+                e.getProbation() != null ? e.getProbation().getId() : null
+        );
+
         dto.setWorkingHoursPerWeek(e.getWorkingHoursPerWeek());
-        dto.setWorkingDaysPerWeek(e.getWorkingDaysPerWeek());
+//        dto.setWorkingDaysPerWeek(e.getWorkingDaysPerWeek());
+
+        dto.setWorkingDaysPerWeekId(
+                e.getWorkingDaysPerWeek() != null ? e.getWorkingDaysPerWeek().getId() : null
+        );
         dto.setCompanyCar(e.getCompanyCar());
         dto.setFixedSalaryAfterProbation(e.getFixedSalaryAfterProbation());
         dto.setFixedSalaryDuringProbation(e.getFixedSalaryDuringProbation());
@@ -101,6 +143,8 @@ public class ContractInfoServiceImpl implements ContractInfoService {
 
         return dto;
     }
+
+
     private ContractInfo toEntity(ContractInfoDto dto) {
         ContractInfo c = new ContractInfo();
         c.setEmployee(employeeRepository.findById(dto.getEmployeeId()).orElse(null));
@@ -111,10 +155,29 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             );
         }
 
-        c.setPaymentType(dto.getPaymentType());
-        c.setProbation(dto.getProbation());
+//        c.setPaymentType(dto.getPaymentType());
+        if (dto.getPaymentTypeId() != null) {
+            c.setPaymentType(
+                    vertragsartOptionRepository.findById(dto.getPaymentTypeId())
+                            .orElseThrow(() -> new EntityNotFoundException("Vertragsart not found"))
+            );
+        }
+
+//        c.setProbation(dto.getProbation());
+        if (dto.getProbationId() != null) {
+            c.setProbation(
+                    probezeitOptionRepository.findById(dto.getProbationId())
+                            .orElseThrow(() -> new EntityNotFoundException("Probezeit not found"))
+            );
+        }
         c.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());
-        c.setWorkingDaysPerWeek(dto.getWorkingDaysPerWeek());
+//        c.setWorkingDaysPerWeek(dto.getWorkingDaysPerWeek());
+        if (dto.getWorkingDaysPerWeekId() != null) {
+            c.setWorkingDaysPerWeek(
+                    workDaysOptionRepository.findById(dto.getWorkingDaysPerWeekId())
+                            .orElseThrow(() -> new EntityNotFoundException("WorkDays not found"))
+            );
+        }
         c.setCompanyCar(dto.getCompanyCar());
         c.setFixedSalaryAfterProbation(dto.getFixedSalaryAfterProbation());
         c.setFixedSalaryDuringProbation(dto.getFixedSalaryDuringProbation());

@@ -9,11 +9,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/gender-options")
 //@RequiredArgsConstructor
-public class GenderOptionController {
+public class GenderController {
 
     private final GenderOptionRepository repository;
 
-    public GenderOptionController(GenderOptionRepository repository) {
+    public GenderController(GenderOptionRepository repository) {
         this.repository = repository;
     }
 

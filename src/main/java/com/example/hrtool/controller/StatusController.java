@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/status-options")
 @RequiredArgsConstructor
-public class StatusOptionController {
+public class StatusController {
 
     private final StatusOptionRepository statusRepo;
 

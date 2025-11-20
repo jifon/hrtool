@@ -1,11 +1,10 @@
 package com.example.hrtool.model;
 
-import com.example.hrtool.model.enums.CommunicationType;
+import com.example.hrtool.model.options.CommunicationTypeOption;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @Entity
 @Getter
@@ -22,8 +21,10 @@ public class Inventory {
     @OneToOne
     private EmployeeProfile employee;
 
-    @Enumerated(EnumType.STRING)
-    private CommunicationType communication;
+//    @Enumerated(EnumType.STRING)
+//    private CommunicationType communication;
+    @ManyToOne
+    private CommunicationTypeOption communicationType;
 
     @OneToMany(mappedBy = "inventory", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<HardwareItem> hardwareItems;

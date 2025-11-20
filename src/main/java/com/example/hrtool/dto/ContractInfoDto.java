@@ -15,10 +15,10 @@ public class ContractInfoDto {
     private Long id;
     private Long employeeId;
     private Long contractTypeId;
-    private Vertragsart paymentType;
-    private Probezeit probation;
+    private Long paymentTypeId;
+    private Long probationId;
     private Integer workingHoursPerWeek;
-    private WorkDays workingDaysPerWeek;
+    private Long workingDaysPerWeekId;
 
     private Boolean companyCar;
 
