@@ -18,5 +18,14 @@ public class GenderOption {
     @Column(unique = true, nullable = false)
     private String value;
 
+    @Column(nullable = true)
+    boolean isActive = true;
+
+    @PrePersist
+    public void prePersist() {
+        if (!this.isActive) {
+            this.isActive = true;
+        }
+    }
 }
 

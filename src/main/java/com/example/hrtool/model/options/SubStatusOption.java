@@ -23,5 +23,15 @@ public class SubStatusOption {
     @JoinColumn(name = "status_id") // внешний ключ
     @JsonBackReference
     private StatusOption parentStatus;
+
+    @Column(nullable = true)
+    private boolean isActive = true;
+
+    @PrePersist
+    public void prePersist() {
+        if (!this.isActive) {
+            this.isActive = true;
+        }
+    }
 }
 

@@ -20,10 +20,11 @@ public class VertragsArtController {
 
     @GetMapping
     public List<VertragsartOptionDto> getAll() {
-        return repo.findAll().stream().map(option -> {
+        return repo.findAllByIsActiveTrue().stream().map(option -> {
             VertragsartOptionDto dto = new VertragsartOptionDto();
             dto.setId(option.getId());
             dto.setValue(option.getValue());
+            dto.setActive(option.isActive());
             return dto;
         }).toList();
     }
@@ -41,8 +42,12 @@ public class VertragsArtController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        repo.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        VertragsartOption option = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        repo.save(option);
     }
 }
 

@@ -13,6 +13,7 @@ import java.util.List;
 public class StatusOptionDto {
     private Long id;
     private String value;
+    private boolean isActive;
     private List<SubStatusOptionDto> subStatuses;
 
 }

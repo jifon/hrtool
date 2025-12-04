@@ -24,12 +24,16 @@ public class GenderController {
 
     @GetMapping
     public List<GenderOption> getAll() {
-        return repository.findAll();
+        return repository.findAllByIsActiveTrue();
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        repository.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        GenderOption option = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        repository.save(option);
     }
 
     @PutMapping("/{id}")

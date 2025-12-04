@@ -1,6 +1,7 @@
 package com.example.hrtool.controller;
 
 import com.example.hrtool.dto.WorkDaysOptionDto;
+import com.example.hrtool.model.options.StatusOption;
 import com.example.hrtool.model.options.WorkDaysOption;
 import com.example.hrtool.repository.WorkDaysOptionRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +18,11 @@ public class WorkDaysOptionController {
 
     @GetMapping
     public List<WorkDaysOptionDto> getAll() {
-        return repo.findAll().stream().map(option -> {
+        return repo.findAllByIsActiveTrue().stream().map(option -> {
             WorkDaysOptionDto dto = new WorkDaysOptionDto();
             dto.setId(option.getId());
             dto.setValue(option.getValue());
+            dto.setActive(option.isActive());
             return dto;
         }).toList();
     }
@@ -38,7 +40,11 @@ public class WorkDaysOptionController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        repo.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        WorkDaysOption option = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        repo.save(option);
     }
 }

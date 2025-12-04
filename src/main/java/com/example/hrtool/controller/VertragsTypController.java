@@ -2,6 +2,7 @@ package com.example.hrtool.controller;
 
 import com.example.hrtool.dto.VertragstypOptionDto;
 import com.example.hrtool.model.options.VertragstypOption;
+import com.example.hrtool.model.options.WorkDaysOption;
 import com.example.hrtool.repository.VertragstypOptionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -17,12 +18,13 @@ public class VertragsTypController {
 
     @GetMapping
     public List<VertragstypOptionDto> getAllVertragstypOptions() {
-        List<VertragstypOption> options = vertragRepo.findAll();
+        List<VertragstypOption> options = vertragRepo.findAllByIsActiveTrue();
 
         return options.stream().map(option -> {
             VertragstypOptionDto dto = new VertragstypOptionDto();
             dto.setId(option.getId());
             dto.setValue(option.getValue());
+            dto.setActive(option.isActive());
             return dto;
         }).toList();
     }
@@ -40,8 +42,12 @@ public class VertragsTypController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        vertragRepo.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        VertragstypOption option = vertragRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        vertragRepo.save(option);
     }
 }
 

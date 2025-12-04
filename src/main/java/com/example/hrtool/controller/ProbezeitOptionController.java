@@ -18,10 +18,11 @@ public class ProbezeitOptionController {
 
     @GetMapping
     public List<ProbezeitOptionDto> getAll() {
-        return repo.findAll().stream().map(option -> {
+        return repo.findAllByIsActiveTrue().stream().map(option -> {
             ProbezeitOptionDto dto = new ProbezeitOptionDto();
             dto.setId(option.getId());
             dto.setValue(option.getValue());
+            dto.setActive(option.isActive());
             return dto;
         }).toList();
     }
@@ -39,7 +40,11 @@ public class ProbezeitOptionController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        repo.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        ProbezeitOption option = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        repo.save(option);
     }
 }

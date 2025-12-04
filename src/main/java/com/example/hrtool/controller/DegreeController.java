@@ -23,12 +23,16 @@ public class DegreeController {
 
     @GetMapping
     public List<DegreeOption> getAll() {
-        return repository.findAll();
+        return repository.findAllByIsActiveTrue();
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        repository.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        DegreeOption option = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        repository.save(option);
     }
 
     @PutMapping("/{id}")

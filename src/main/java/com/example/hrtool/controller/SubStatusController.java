@@ -18,12 +18,13 @@ public class SubStatusController {
 
     @GetMapping
     public List<SubStatusOptionDto> getAllSubStatusOptions() {
-        List<SubStatusOption> subStatusOptions = subRepo.findAll();
+        List<SubStatusOption> subStatusOptions = subRepo.findAllByIsActiveTrue();
 
         return subStatusOptions.stream().map(subStatus -> {
             SubStatusOptionDto dto = new SubStatusOptionDto();
             dto.setId(subStatus.getId());
             dto.setValue(subStatus.getValue());
+            dto.setActive(subStatus.isActive());
             return dto;
         }).toList();
     }
@@ -45,7 +46,11 @@ public class SubStatusController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        subRepo.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        SubStatusOption option = subRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        subRepo.save(option);
     }
 }

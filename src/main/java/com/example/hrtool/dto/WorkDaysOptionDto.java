@@ -6,4 +6,6 @@ import lombok.Data;
 public class WorkDaysOptionDto {
     private Long id;
     private String value;
+    private boolean isActive;
+
 }

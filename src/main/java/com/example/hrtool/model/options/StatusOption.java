@@ -22,4 +22,14 @@ public class StatusOption {
 
     @OneToMany(mappedBy = "parentStatus", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SubStatusOption> subStatuses;
+
+    @Column(nullable = true)
+    boolean isActive = true;
+
+    @PrePersist
+    public void prePersist() {
+        if (!this.isActive) {
+            this.isActive = true;
+        }
+    }
 }

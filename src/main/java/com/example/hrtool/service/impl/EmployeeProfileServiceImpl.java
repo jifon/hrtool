@@ -109,6 +109,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         return user.getProcessedEmployees().stream()
+                .filter(emp -> !emp.isProcessingAborted())
                 .map(this::toSimpleDto)
                 .collect(Collectors.toList());
     }
@@ -140,6 +141,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         // Собираем всех сотрудников из processedEmployees всех пользователей
         return allUsers.stream()
                 .flatMap(user -> user.getProcessedEmployees().stream())
+                .filter(emp -> !emp.isProcessingAborted())
                 .distinct() // исключаем дубликаты
                 .map(this::toSimpleDto)
                 .collect(Collectors.toList());

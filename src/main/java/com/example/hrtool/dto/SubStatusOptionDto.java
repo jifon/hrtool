@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 public class SubStatusOptionDto {
     private Long id;
     private String value;
+    private boolean isActive;
 
 
 }

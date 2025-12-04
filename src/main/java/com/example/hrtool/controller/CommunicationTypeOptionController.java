@@ -17,10 +17,11 @@ public class CommunicationTypeOptionController {
 
     @GetMapping
     public List<CommunicationTypeOptionDto> getAll() {
-        return repo.findAll().stream().map(option -> {
+        return repo.findAllByIsActiveTrue().stream().map(option -> {
             CommunicationTypeOptionDto dto = new CommunicationTypeOptionDto();
             dto.setId(option.getId());
             dto.setValue(option.getValue());
+            dto.setActive(option.isActive());
             return dto;
         }).toList();
     }
@@ -38,7 +39,11 @@ public class CommunicationTypeOptionController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        repo.deleteById(id);
+    public void deactivate(@PathVariable Long id) {
+        CommunicationTypeOption option = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
+
+        option.setActive(false); // деактивируем
+        repo.save(option);
     }
 }
