@@ -23,7 +23,6 @@ RUN ./mvnw dependency:resolve
 COPY src/ src
 
 #Port freigeben
-Expose 80
 Expose 8089
 
 #App mit maven starten
