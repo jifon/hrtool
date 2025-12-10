@@ -8,6 +8,7 @@ import com.example.hrtool.model.SystemUser;
 import com.example.hrtool.repository.SystemUserRepository;
 import com.example.hrtool.security.JwtService;
 import com.example.hrtool.service.AuthService;
+import com.example.hrtool.service.BrokerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -25,8 +26,10 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
+    private final BrokerService brokerService;
+
     @Override
-    public AuthResponse register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request){
         SystemUser user = new SystemUser();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -37,6 +40,7 @@ public class AuthServiceImpl implements AuthService {
         repository.save(user);
 
         String token = jwtService.generateToken(toUserDetails(user));
+        brokerService.publishNewAccount(request);
         return new AuthResponse(token, user.getFullName(), user.getRole().toString() );
     }
 
