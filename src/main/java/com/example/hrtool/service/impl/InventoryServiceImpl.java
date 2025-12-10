@@ -7,6 +7,7 @@ import com.example.hrtool.dto.SoftwareDto;
 import com.example.hrtool.model.HardwareItem;
 import com.example.hrtool.model.Inventory;
 import com.example.hrtool.model.SoftwareItem;
+import com.example.hrtool.repository.CommunicationTypeOptionRepository;
 import com.example.hrtool.repository.EmployeeProfileRepository;
 import com.example.hrtool.repository.InventoryRepository;
 import com.example.hrtool.service.InventoryService;
@@ -22,6 +23,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     private final InventoryRepository repository;
     private final EmployeeProfileRepository employeeProfileRepository;
+    private final CommunicationTypeOptionRepository communicationTypeOptionRepository;
 
     @Override
     public List<InventoryDto> getAll() {
@@ -66,7 +68,14 @@ public class InventoryServiceImpl implements InventoryService {
         Inventory existing = repository.findByEmployee_Id(employeeId).orElse(null);
 
         Inventory entity = existing != null ? existing : new Inventory();
-        entity.setCommunication(dto.getCommunication());
+
+//        entity.setCommunication(dto.getCommunication());
+        if (dto.getCommunicationTypeId() != null) {
+            entity.setCommunicationType(
+                    communicationTypeOptionRepository.findById(dto.getCommunicationTypeId())
+                            .orElseThrow(() -> new RuntimeException("CommunicationType not found"))
+            );
+        }
 
         // set employee (нужно employeeRepository)
         entity.setEmployee(employeeProfileRepository.findById(employeeId).orElse(null));
@@ -103,7 +112,13 @@ public class InventoryServiceImpl implements InventoryService {
         InventoryDto dto = new InventoryDto();
         dto.setId(entity.getId());
         dto.setEmployeeId(entity.getEmployee().getId());
-        dto.setCommunication(entity.getCommunication());
+//        dto.setCommunication(entity.getCommunication());
+        dto.setCommunicationTypeId(
+                entity.getCommunicationType() != null ?
+                        entity.getCommunicationType().getId() : null
+        );
+
+
 
         dto.setHardware(entity.getHardwareItems().stream()
                 .map(h -> {
@@ -129,7 +144,13 @@ public class InventoryServiceImpl implements InventoryService {
     private Inventory toEntity(InventoryDto dto) {
         Inventory entity = new Inventory();
         entity.setId(dto.getId());
-        entity.setCommunication(dto.getCommunication());
+//        entity.setCommunication(dto.getCommunication());
+        if (dto.getCommunicationTypeId() != null) {
+            entity.setCommunicationType(
+                    communicationTypeOptionRepository.findById(dto.getCommunicationTypeId())
+                            .orElseThrow(() -> new RuntimeException("CommunicationType not found"))
+            );
+        }
 
         // 🔐 Привязка employeeId к employee entity
         entity.setEmployee(

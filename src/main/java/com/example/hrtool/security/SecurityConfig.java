@@ -41,6 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/contracts/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/inventory/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/access/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        .requestMatchers("/api/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider)

@@ -1,7 +1,6 @@
 package com.example.hrtool.dto;
 
 
-import com.example.hrtool.model.enums.CommunicationType;
 import lombok.Data;
 
 import java.util.List;
@@ -10,7 +9,7 @@ import java.util.List;
 public class InventoryDto {
     private Long id;
     private Long employeeId;
-    private CommunicationType communication;
+    private Long communicationTypeId;
     private List<HardwareDto> hardware; // названия железа
     private List<SoftwareDto> software; // названия софта
 }

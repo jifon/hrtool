@@ -14,11 +14,11 @@ import java.math.BigDecimal;
 public class ContractInfoDto {
     private Long id;
     private Long employeeId;
-    private Vertragstyp contractType;
-    private Vertragsart paymentType;
-    private Probezeit probation;
+    private Long contractTypeId;
+    private Long paymentTypeId;
+    private Long probationId;
     private Integer workingHoursPerWeek;
-    private WorkDays workingDaysPerWeek;
+    private Long workingDaysPerWeekId;
 
     private Boolean companyCar;
 

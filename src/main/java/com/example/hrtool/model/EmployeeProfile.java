@@ -1,10 +1,10 @@
 package com.example.hrtool.model;
 
 
-import com.example.hrtool.model.enums.Degree;
-import com.example.hrtool.model.enums.Gender;
-import com.example.hrtool.model.enums.Status;
-import com.example.hrtool.model.enums.SubStatus;
+import com.example.hrtool.model.options.DegreeOption;
+import com.example.hrtool.model.options.GenderOption;
+import com.example.hrtool.model.options.StatusOption;
+import com.example.hrtool.model.options.SubStatusOption;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -33,22 +33,26 @@ public class EmployeeProfile {
     private String email;
     private String nameAbbreviation;
 
-    @Enumerated(EnumType.STRING)
-    private Gender gender;
+//    @Enumerated(EnumType.STRING)
+//    private Gender gender;
+
+    @ManyToOne
+    private GenderOption gender;
+
 
     private LocalDate birthDate;
     private String residence;
     private String phonePrivate;
     private String linkedinUrl;
 
-    @Enumerated(EnumType.STRING)
-    private Degree degree;
+    @ManyToOne
+    private DegreeOption degree;
 
-    @Enumerated(EnumType.STRING)
-    private Status status;
+    @ManyToOne
+    private StatusOption status;
 
-    @Enumerated(EnumType.STRING)
-    private SubStatus subStatus;
+    @ManyToOne
+    private SubStatusOption subStatus;
 
     @ManyToOne
     private Department department;

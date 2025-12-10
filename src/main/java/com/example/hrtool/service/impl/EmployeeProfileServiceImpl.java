@@ -5,21 +5,14 @@ import com.example.hrtool.dto.EmployeeProfileDto;
 import com.example.hrtool.dto.SimpleEmployeeDto;
 import com.example.hrtool.helper.EmployeePatchHelper;
 import com.example.hrtool.model.*;
-import com.example.hrtool.model.enums.Degree;
-import com.example.hrtool.model.enums.Gender;
-import com.example.hrtool.model.enums.Status;
-import com.example.hrtool.model.enums.SubStatus;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeProfileService;
-import io.jsonwebtoken.Jwt;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,6 +26,9 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     private final CertificationRepository certificationRepository;
     private final EmployeePatchHelper employeePatchHelper;
     private final SystemUserRepository userRepo;
+    private final StatusOptionRepository statusOptionRepository;
+    private final SubStatusOptionRepository subStatusOptionRepository;
+
 
     @Override
     public Long createEmptyProfile() {
@@ -113,6 +109,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         return user.getProcessedEmployees().stream()
+                .filter(emp -> !emp.isProcessingAborted())
                 .map(this::toSimpleDto)
                 .collect(Collectors.toList());
     }
@@ -144,6 +141,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         // Собираем всех сотрудников из processedEmployees всех пользователей
         return allUsers.stream()
                 .flatMap(user -> user.getProcessedEmployees().stream())
+                .filter(emp -> !emp.isProcessingAborted())
                 .distinct() // исключаем дубликаты
                 .map(this::toSimpleDto)
                 .collect(Collectors.toList());
@@ -216,7 +214,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         dto.setFirstName(entity.getFirstName());
         dto.setLastName(entity.getLastName());
 
-        dto.setGender(entity.getGender() != null ? entity.getGender().name() : null);
+        dto.setGenderId(entity.getGender() != null ? entity.getGender().getId() : null);
         dto.setBirthDate(entity.getBirthDate() != null ? entity.getBirthDate().toString() : null);
         dto.setLinkedinUrl(entity.getLinkedinUrl());
         dto.setEmail(entity.getEmail());
@@ -228,66 +226,19 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         dto.setStartDate(entity.getStartDate());
         dto.setPhonePrivate(entity.getPhonePrivate());
 
-        dto.setDegree(entity.getDegree() != null ? entity.getDegree().name() : null);
-        dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
-        dto.setSubStatus(entity.getSubStatus() != null ? entity.getSubStatus().name() : null);
-
+        dto.setDegreeId(entity.getDegree() != null ? entity.getDegree().getId() : null);
         dto.setDepartmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null);
         dto.setLocationId(entity.getLocation() != null ? entity.getLocation().getId() : null);
         dto.setPositionId(entity.getPosition() != null ? entity.getPosition().getId() : null);
         dto.setCreatedById(entity.getCreatedBy() != null ? entity.getCreatedBy().getId() : null);
+        dto.setStatusId(entity.getStatus() != null ? entity.getStatus().getId() : null);
+        dto.setSubStatusId(entity.getSubStatus() != null ? entity.getSubStatus().getId() : null);
 
         dto.setCertificationIds(entity.getCertifications() != null
                 ? entity.getCertifications().stream().map(Certification::getId).collect(Collectors.toList())
                 : null);
 
         return dto;
-    }
-
-
-    private  EmployeeProfile toEntity(
-            EmployeeProfileDto dto,
-            Department department,
-            Location location,
-            Position position,
-            Set<Certification> certifications
-    ) {
-        EmployeeProfile entity = new EmployeeProfile();
-
-        entity.setId(dto.getId());
-
-        entity.setFirstName(dto.getFirstName());
-        entity.setLastName(dto.getLastName());
-
-        if (dto.getGender() != null) {
-            entity.setGender(Enum.valueOf(Gender.class, dto.getGender()));
-        }
-
-        if (dto.getBirthDate() != null) {
-            entity.setBirthDate(LocalDate.parse(dto.getBirthDate()));
-        }
-
-        entity.setResidence(dto.getResidence());
-        entity.setPhonePrivate(dto.getPhonePrivate());
-
-        if (dto.getDegree() != null) {
-            entity.setDegree(Enum.valueOf(Degree.class, dto.getDegree()));
-        }
-
-        if (dto.getStatus() != null) {
-            entity.setStatus(Enum.valueOf(Status.class, dto.getStatus()));
-        }
-
-        if (dto.getSubStatus() != null) {
-            entity.setSubStatus(Enum.valueOf(SubStatus.class, dto.getSubStatus()));
-        }
-
-        entity.setDepartment(department);
-        entity.setLocation(location);
-        entity.setPosition(position);
-        entity.setCertifications(certifications);
-
-        return entity;
     }
 
 }

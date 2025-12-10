@@ -1,6 +1,10 @@
 package com.example.hrtool.model;
 
 import com.example.hrtool.model.enums.*;
+import com.example.hrtool.model.options.ProbezeitOption;
+import com.example.hrtool.model.options.VertragsartOption;
+import com.example.hrtool.model.options.VertragstypOption;
+import com.example.hrtool.model.options.WorkDaysOption;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,19 +24,27 @@ public class ContractInfo {
     @OneToOne
     private EmployeeProfile employee;
 
-    @Enumerated(EnumType.STRING)
-    private Vertragstyp contractType;
+//    @Enumerated(EnumType.STRING)
+//    private Vertragstyp contractType;
+    @ManyToOne
+    private VertragstypOption contractType;
 
-    @Enumerated(EnumType.STRING)
-    private Vertragsart paymentType;
 
-    @Enumerated(EnumType.STRING)
-    private Probezeit probation;
+//    @Enumerated(EnumType.STRING)
+//    private Vertragsart paymentType;
+    @ManyToOne
+    private VertragsartOption paymentType;
 
+//    @Enumerated(EnumType.STRING)
+//    private Probezeit probation;
+    @ManyToOne
+    private ProbezeitOption probation;
     private Integer workingHoursPerWeek;
 
-    @Enumerated(EnumType.STRING)
-    private WorkDays workingDaysPerWeek;
+//    @Enumerated(EnumType.STRING)
+//    private WorkDays workingDaysPerWeek;
+    @ManyToOne
+    private WorkDaysOption workingDaysPerWeek;
 
     private Boolean companyCar;
 
