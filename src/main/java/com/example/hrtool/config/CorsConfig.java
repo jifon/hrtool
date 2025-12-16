@@ -13,19 +13,20 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**") // для всех эндпоинтов
-//                        .allowedOrigins("http://localhost:4200") // только ваш Angular фронт
+                registry.addMapping("/**") // for all endpoints
+//                      .allowedOrigins("http://localhost:4200") // Only the Angular Frontend
                         .allowedOrigins(
                                 "http://localhost",
                                 "http://localhost:80",
                                 "http://127.0.0.1",
                                 "http://frontend",
                                 "http://HR_Backend",
-                                "http://TT_Backend"
+                                "http://TT_Backend",
+                                "http://localhost:4200"
                         )
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // допустимые методы
-                        .allowedHeaders("*") // разрешаем все заголовки
-                        .allowCredentials(true); // если нужно работать с куки и авторизацией
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // acceptable methods
+                        .allowedHeaders("*") // allow all headers
+                        .allowCredentials(true); // if you need to work with cookies and authorisation
             }
         };
     }
