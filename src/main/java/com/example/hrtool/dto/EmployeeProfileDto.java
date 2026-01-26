@@ -41,12 +41,12 @@ public class EmployeeProfileDto {
     private List<Long> certificationIds;
 
     // Kaufmännische Daten
-    private String contractType;
-    private String paymentType;
-    private String probation;
+    private Long contractTypeId;
+    private Long paymentTypeId;
+    private Long probationId;
     private String salaryMatrix; // JSON как строка
     private Integer workingHoursPerWeek;
-    private String workingDaysPerWeek;
+    private Long workingDaysPerWeekId;
 
     // Inventardaten
     private String communication;
