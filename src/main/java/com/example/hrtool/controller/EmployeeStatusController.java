@@ -2,6 +2,7 @@ package com.example.hrtool.controller;
 
 import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
+import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.service.EmployeeStatusService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,48 @@ import java.util.List;
 public class EmployeeStatusController {
 
     private final EmployeeStatusService service;
+
+    @GetMapping("/archived")
+    public List<EmployeeBlockStatusDto> getArchived() {
+        return service.getArchived();
+    }
+
+    @GetMapping("/dashboard")
+    public List<EmployeeBlockStatusDto> dashboard(Authentication auth) {
+        String roleUpper = extractRole(auth); // HR / RECRUITING / BEREICHSLEITER / IT / KL
+
+        List<EmployeeBlockStatusDto> list = service.getAllStatus();
+
+        for (EmployeeBlockStatusDto dto : list) {
+
+            dto.setAbortState(dto.getAbortState()); // просто пробрасываем
+
+            boolean canStart = dto.getAbortState() == AbortState.NONE
+                    && (roleUpper.equals("HR")
+                    || roleUpper.equals("RECRUITING")
+                    || roleUpper.equals("BEREICHSLEITER"));
+
+            boolean canConfirm = dto.getAbortState() == AbortState.IN_PROGRESS
+                    && dto.getAbortRequiredRoles() != null
+                    && dto.getAbortRequiredRoles().contains(roleUpper)
+                    && (dto.getAbortConfirmedRoles() == null
+                    || !dto.getAbortConfirmedRoles().contains(roleUpper));
+
+            dto.setCanStartAbort(canStart);
+            dto.setCanConfirmAbort(canConfirm);
+        }
+
+        return list;
+    }
+
+    private String extractRole(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElseThrow();
+    }
+
+
 
 
     @Operation(summary = "Get statuses from related to me", description = "Returns all statuses of employees.")

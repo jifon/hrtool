@@ -1,6 +1,7 @@
 package com.example.hrtool.model;
 
 
+import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.model.options.DegreeOption;
 import com.example.hrtool.model.options.GenderOption;
 import com.example.hrtool.model.options.StatusOption;
@@ -10,6 +11,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -35,6 +38,32 @@ public class EmployeeProfile {
 
 //    @Enumerated(EnumType.STRING)
 //    private Gender gender;
+
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AbortState abortState = AbortState.NONE;
+
+    @ManyToOne
+    @JsonIgnore
+    private SystemUser abortInitiatedBy;
+
+    private LocalDateTime abortInitiatedAt;
+    private LocalDateTime abortFinalizedAt;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(name="employee_abort_required_roles", joinColumns=@JoinColumn(name="employee_id"))
+    @Column(name="role")
+    private Set<SystemUser.Role> abortRequiredRoles = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(name="employee_abort_confirmed_roles", joinColumns=@JoinColumn(name="employee_id"))
+    @Column(name="role")
+    private Set<SystemUser.Role> abortConfirmedRoles = new HashSet<>();
+
+
 
     @ManyToOne
     private GenderOption gender;

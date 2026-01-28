@@ -1,13 +1,17 @@
 package com.example.hrtool.repository;
 
 import com.example.hrtool.model.EmployeeProfile;
+import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.model.SystemUser;
+import jakarta.persistence.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile, Long> {
 
@@ -33,6 +37,14 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
     List<EmployeeProfile> findByProcessingAbortedTrue();
 
     List<EmployeeProfile> findAllByProcessingAbortedFalse();
+
+    List<EmployeeProfile> findByAbortState(AbortState state);
+
+    List<EmployeeProfile> findByAbortStateNot(AbortState state);
+
+    List<EmployeeProfile> findAllByAbortState(AbortState abortState);
+
+
 
 }
 

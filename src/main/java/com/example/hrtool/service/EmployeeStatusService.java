@@ -31,4 +31,7 @@ public interface EmployeeStatusService {
 
     BlockCompletionStatusDto getCompletionStatusByEmployeeId(Long id);
 
+    List<EmployeeBlockStatusDto> getArchived();
+
+
 }

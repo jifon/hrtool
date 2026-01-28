@@ -5,7 +5,7 @@ import com.example.hrtool.model.*;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeStatusService;
 
-
+import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -175,14 +175,6 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         dto.setInventoryDataFilled(isInventorySelected(inventory));
         dto.setInventoryNrFilled(isInventoryNrFilled(inventory));
 
-
-        dto.setAccessDataFilled(access != null && isAccessDataFilled(access)); // логическая проверка
-
-//        dto.setSapNumberFilled(access != null && notBlank(access.getSapNumber()));
-        dto.setSapNumberFilled(access != null && isAccessPartFilledByKaufl(access));
-
-
-
         dto.setHrCompleted(progress != null && progress.getHrStatus() == COMPLETED);
         dto.setKlCompleted(progress != null && progress.getKaufStatus() == COMPLETED);
         dto.setItCompleted(progress != null && progress.getItStatus() == COMPLETED);
@@ -191,12 +183,38 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         dto.setKlAccessFilled(access != null && isAccessPartFilledByKaufl(access));
         dto.setItAccessFilled(access != null && isAccessPartFilledByIt(access));
 
-        dto.setAccessDataFilled(access != null && isAccessDataFilled(access)); // для общей проверки
+        // ВАЖНО: sapNumberFilled = часть KL
         dto.setSapNumberFilled(access != null && isAccessPartFilledByKaufl(access));
 
-        dto.setCurrentStatuses(new HashSet<>(resolveStatuses(dto)));
+        // ВАЖНО: accessDataFilled = ВСЕ части (HR+KL+IT)
+        dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
+
+        // ---- статусы ролей (Recruiting/Bereichsleiter/HR/KL/IT/Complete) ----
+        Set<String> statuses = new HashSet<>(resolveStatuses(dto));
+
+        // ---- A-Status при Abbruch ----
+        if (profile.getAbortState() == AbortState.IN_PROGRESS) {
+            statuses.add("A");
+        }
+
+        dto.setCurrentStatuses(statuses);
+
+        // ---- Abort данные для UI ----
+        dto.setAbortState(profile.getAbortState() == null ? AbortState.NONE : profile.getAbortState());
+
+        dto.setAbortRequiredRoles(
+                profile.getAbortRequiredRoles() == null ? null :
+                        profile.getAbortRequiredRoles().stream().map(Enum::name).collect(Collectors.toSet())
+        );
+
+        dto.setAbortConfirmedRoles(
+                profile.getAbortConfirmedRoles() == null ? null :
+                        profile.getAbortConfirmedRoles().stream().map(Enum::name).collect(Collectors.toSet())
+        );
+
         return dto;
     }
+
 
     private List<String> resolveStatuses(EmployeeBlockStatusDto dto) {
         List<String> roles = new ArrayList<>();
@@ -329,6 +347,13 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         status.setAccess(accessOk);
 
         return status;
+    }
+
+    @Override
+    public List<EmployeeBlockStatusDto> getArchived() {
+        return profileRepository.findByProcessingAbortedTrue().stream()
+                .map(this::buildStatusDto)
+                .toList();
     }
 
 
