@@ -13,8 +13,8 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**") // для всех эндпоинтов
-//                        .allowedOrigins("http://localhost:4200")
+                registry.addMapping("/**") // for all endpoints
+                        //.allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
                                 "http://localhost",
                                 "http://localhost:8080",
@@ -23,9 +23,9 @@ public class CorsConfig {
                                 "http://HR_Backend",
                                 "http://TT_Backend"
                         )
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // допустимые методы
-                        .allowedHeaders("*") // разрешаем все заголовки
-                        .allowCredentials(true); // если нужно работать с куки и авторизацией
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
+                        .allowedHeaders("*") // allow all headers
+                        .allowCredentials(true); // for cookies, if we will need them
             }
         };
     }
