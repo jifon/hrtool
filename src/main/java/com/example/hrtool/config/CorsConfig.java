@@ -14,10 +14,10 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") // для всех эндпоинтов
-//                        .allowedOrigins("http://localhost:4200") // только ваш Angular фронт
+//                        .allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
                                 "http://localhost",
-                                "http://localhost:80",
+                                "http://localhost:8080",
                                 "http://127.0.0.1",
                                 "http://frontend",
                                 "http://HR_Backend",
