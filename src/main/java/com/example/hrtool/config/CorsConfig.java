@@ -17,7 +17,7 @@ public class CorsConfig {
 //                      .allowedOrigins("http://localhost:4200") // Only the Angular Frontend
                         .allowedOrigins(
                                 "http://localhost",
-                                "http://localhost:80",
+                                "http://localhost:8080",
                                 "http://127.0.0.1",
                                 "http://frontend",
                                 "http://HR_Backend",
