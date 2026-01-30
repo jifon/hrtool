@@ -21,7 +21,8 @@ public class CorsConfig {
                                 "http://127.0.0.1",
                                 "http://frontend",
                                 "http://HR_Backend",
-                                "http://TT_Backend"
+                                "http://TT_Backend",
+                                "http://localhost:4200"
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
                         .allowedHeaders("*") // allow all headers
