@@ -14,7 +14,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") // for all endpoints
-//                      .allowedOrigins("http://localhost:4200") // Only the Angular Frontend
+                        //.allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
                                 "http://localhost",
                                 "http://localhost:8080",
@@ -24,9 +24,9 @@ public class CorsConfig {
                                 "http://TT_Backend",
                                 "http://localhost:4200"
                         )
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // acceptable methods
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
                         .allowedHeaders("*") // allow all headers
-                        .allowCredentials(true); // if you need to work with cookies and authorisation
+                        .allowCredentials(true); // for cookies, if we will need them
             }
         };
     }

@@ -28,6 +28,8 @@ public class AuthServiceImpl implements AuthService {
 
     private final BrokerService brokerService;
 
+    private final SystemUserRepository systemUserRepository;
+
     @Override
     public AuthResponse register(RegisterRequest request){
         SystemUser user = new SystemUser();
@@ -46,6 +48,15 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(AuthRequest request) {
+        if(!systemUserRepository.existsBy()){
+            RegisterRequest req = new RegisterRequest();
+            req.setEmail(request.getEmail());
+            req.setPassword(request.getPassword());
+            req.setRole(SystemUser.Role.ADMIN);
+            req.setFullName("PlatzhalterName");
+            register(req);
+        }
+
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
