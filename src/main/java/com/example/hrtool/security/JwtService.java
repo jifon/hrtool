@@ -28,9 +28,7 @@ public class JwtService {
     }
 
     public Long extractSystemUserId(String token) {
-        return extractClaim(token, (claims) -> {
-            return claims.get("SystemUserId", Long.class);
-        });
+        return extractClaim(token, (claims) -> claims.get("System_UserId", Long.class));
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
