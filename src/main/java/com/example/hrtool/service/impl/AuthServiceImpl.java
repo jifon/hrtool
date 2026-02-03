@@ -4,6 +4,7 @@ package com.example.hrtool.service.impl;
 import com.example.hrtool.dto.AuthRequest;
 import com.example.hrtool.dto.AuthResponse;
 import com.example.hrtool.dto.RegisterRequest;
+import com.example.hrtool.dto.RegisterRequestWithId;
 import com.example.hrtool.model.SystemUser;
 import com.example.hrtool.repository.SystemUserRepository;
 import com.example.hrtool.security.JwtService;
@@ -39,10 +40,17 @@ public class AuthServiceImpl implements AuthService {
         user.setRole(request.getRole());
         user.setActive(true);
 
-        repository.save(user);
+        RegisterRequestWithId requestWithId = new RegisterRequestWithId();
+        requestWithId.setEmail(request.getEmail());
+        requestWithId.setFullName(request.getFullName());
+        requestWithId.setRole(request.getRole());
+        requestWithId.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        String token = jwtService.generateToken(toUserDetails(user));
-        brokerService.publishNewAccount(request);
+        user = repository.save(user);
+
+        String token = jwtService.generateToken(toUserDetails(user), user.getId());
+        requestWithId.setId(user.getId());
+        brokerService.publishNewAccount(requestWithId);
         return new AuthResponse(token, user.getFullName(), user.getRole().toString() );
     }
 
@@ -65,7 +73,7 @@ public class AuthServiceImpl implements AuthService {
         );
 
         SystemUser user = repository.findByEmail(request.getEmail()).orElseThrow();
-        String token = jwtService.generateToken(toUserDetails(user));
+        String token = jwtService.generateToken(toUserDetails(user), user.getId());
         return new AuthResponse(token, user.getFullName(), user.getRole().toString());
     }
 

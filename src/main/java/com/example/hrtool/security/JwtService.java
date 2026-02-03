@@ -1,9 +1,11 @@
 package com.example.hrtool.security;
 
 
+import com.example.hrtool.repository.SystemUserRepository;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -14,12 +16,21 @@ import java.util.Map;
 import java.util.function.Function;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
 
     private static final String SECRET_KEY = "6C697A5F467A736B5A644D635166546A576E5A7234753778214125442A472D4B";
 
+    private final SystemUserRepository systemUserRepository;
+
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public Long extractSystemUserId(String token) {
+        return extractClaim(token, (claims) -> {
+            return claims.get("SystemUserId", Long.class);
+        });
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -27,11 +38,12 @@ public class JwtService {
         return claimsResolver.apply(claims);
     }
 
-    public String generateToken(UserDetails userDetails) {
+    public String generateToken(UserDetails userDetails, Long id) {
         Map<String, Object> claims = new HashMap<>();
 
         //Rolle aus dem UserDetails holen
         claims.put("ROLE", userDetails.getAuthorities());
+        claims.put("System_UserId", id);
 
         return generateToken(claims, userDetails);
     }
@@ -48,7 +60,8 @@ public class JwtService {
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        final Long systemUserId = extractSystemUserId(token);
+        return (username.equals(userDetails.getUsername())) && systemUserRepository.existsById(systemUserId) && !isTokenExpired(token);
     }
 
     private boolean isTokenExpired(String token) {

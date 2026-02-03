@@ -17,11 +17,13 @@ public class CorsConfig {
                         //.allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
                                 "http://localhost",
+                                "http://localhost:4200",
                                 "http://localhost:8080",
+                                "http://localhost:8090",
                                 "http://127.0.0.1",
                                 "http://frontend",
                                 "http://HR_Backend",
-                                "http://TT_Backend"
+                                "http://tt-backend"
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
                         .allowedHeaders("*") // allow all headers
