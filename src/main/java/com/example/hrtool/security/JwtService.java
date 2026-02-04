@@ -40,7 +40,7 @@ public class JwtService {
         Map<String, Object> claims = new HashMap<>();
 
         //Rolle aus dem UserDetails holen
-        claims.put("ROLE", userDetails.getAuthorities());
+        claims.put("ROLE", userDetails.getAuthorities().stream().toList().get(0).toString());
         claims.put("System_UserId", id);
 
         return generateToken(claims, userDetails);
