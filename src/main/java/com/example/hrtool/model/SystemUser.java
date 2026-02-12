@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -42,7 +43,8 @@ public class SystemUser {
     @EqualsAndHashCode.Exclude
     private Set<EmployeeProfile> processedEmployees = new HashSet<>();
 
-
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RefreshToken> refreshTokenList;
 
     public enum Role {
         OTHERS, HR, RECRUITING, BEREICHSLEITER, IT, KL, MARKETING, ADMIN
