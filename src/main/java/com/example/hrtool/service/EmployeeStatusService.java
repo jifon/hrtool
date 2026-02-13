@@ -1,12 +1,6 @@
 package com.example.hrtool.service;
 
-import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
-import com.example.hrtool.dto.EmployeeProfileDto;
-import com.example.hrtool.model.AccessData;
-import com.example.hrtool.model.ContractInfo;
-import com.example.hrtool.model.EmployeeProfile;
-import com.example.hrtool.model.Inventory;
 
 import java.util.List;
 
@@ -29,7 +23,6 @@ public interface EmployeeStatusService {
 
     void handleManualAdvance(Long id, String role);
 
-    BlockCompletionStatusDto getCompletionStatusByEmployeeId(Long id);
 
     List<EmployeeBlockStatusDto> getArchived();
 

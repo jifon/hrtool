@@ -43,17 +43,6 @@ public class EmployeePatchHelper {
         if (dto.getDegreeId() != null && dto.getDegreeId() > 0)
             entity.setDegree(degreeOptionRepository.findById(dto.getDegreeId()).orElse(null));
 
-//        if (dto.getStatus() != null) entity.setStatus(Status.valueOf(dto.getStatus()));
-//        if (dto.getSubStatus() != null && !dto.getSubStatus().isBlank()) {
-//            String subStatusInput = dto.getSubStatus().trim();
-//            if (!subStatusInput.equals("-")) {
-//                try {
-//                    entity.setSubStatus(SubStatus.valueOf(subStatusInput));
-//                } catch (IllegalArgumentException e) {
-//                    throw new RuntimeException("Ungültiger Wert für Substatus: " + subStatusInput);
-//                }
-//            }
-//        }
 
         if (dto.getStatusId() != null && dto.getStatusId() > 0)
             entity.setStatus(statusOptionRepository.findById(dto.getStatusId()).orElse(null));

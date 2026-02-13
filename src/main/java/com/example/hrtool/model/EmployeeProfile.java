@@ -2,6 +2,7 @@ package com.example.hrtool.model;
 
 
 import com.example.hrtool.model.enums.AbortState;
+import com.example.hrtool.model.enums.ProcessStep;
 import com.example.hrtool.model.options.DegreeOption;
 import com.example.hrtool.model.options.GenderOption;
 import com.example.hrtool.model.options.StatusOption;
@@ -124,6 +125,32 @@ public class EmployeeProfile {
             inverseJoinColumns = @JoinColumn(name = "certification_id")
     )
     private Set<Certification> certifications;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(
+            name = "employee_active_process_steps",
+            joinColumns = @JoinColumn(name = "employee_id")
+    )
+    @Column(name = "process_step")
+    private Set<ProcessStep> activeProcessSteps = new HashSet<>();
+
+    //поля для отслеживания, какие блоки были заполнены и кем
+    @Column(nullable = false)
+    private boolean recruitingCompleted = false;
+
+    @Column(nullable = false)
+    private boolean bereichsleiterCompleted = false;
+
+    @Column(nullable = false)
+    private boolean hrCompleted = false;
+
+    @Column(nullable = false)
+    private boolean klCompleted = false;
+
+    @Column(nullable = false)
+    private boolean itCompleted = false;
+
 
 }
 

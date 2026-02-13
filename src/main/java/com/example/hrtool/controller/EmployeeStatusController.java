@@ -1,9 +1,10 @@
 package com.example.hrtool.controller;
 
-import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
+import com.example.hrtool.model.SystemUser;
 import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.service.EmployeeStatusService;
+import com.example.hrtool.service.NextProcessStepUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.List;
 public class EmployeeStatusController {
 
     private final EmployeeStatusService service;
+    private final NextProcessStepUseCase nextProcessStepUseCase;
 
     @GetMapping("/archived")
     public List<EmployeeBlockStatusDto> getArchived() {
@@ -129,11 +131,21 @@ public class EmployeeStatusController {
         }
     }
 
-    @Operation(summary = "Get block completion status", description = "Returns completion status of each block for the given employee")
-    @GetMapping("/{id}/status")
-    public ResponseEntity<BlockCompletionStatusDto> getBlockCompletionStatus(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getCompletionStatusByEmployeeId(id));
+    @PostMapping("/process/{id}/next")
+    public void nextStep(@PathVariable Long id, Authentication auth) {
+
+        SystemUser.Role role = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(r -> r.replace("ROLE_", ""))
+                .map(SystemUser.Role::valueOf)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Role not found"));
+
+        nextProcessStepUseCase.proceed(id, role);
     }
+
+
+
 
 
 

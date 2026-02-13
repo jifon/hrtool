@@ -1,6 +1,5 @@
 package com.example.hrtool.service.impl;
 
-import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.model.*;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeStatusService;
@@ -106,9 +105,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 if (!dto.isInventoryDataFilled()) missing.add("Inventardaten");
                 break;
             case "HR":
-//                if (!dto.isAccessDataFilled()) missing.add("Namekürzel / Personalnummer");
                 if (!dto.isHrAccessFilled()) missing.add("Namekürzel / Personalnummer");
-
                 break;
             case "KL":
                 if (!dto.isSapNumberFilled()) missing.add("SAP Nummer");
@@ -189,15 +186,14 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         // ВАЖНО: accessDataFilled = ВСЕ части (HR+KL+IT)
         dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
 
-        // ---- статусы ролей (Recruiting/Bereichsleiter/HR/KL/IT/Complete) ----
-        Set<String> statuses = new HashSet<>(resolveStatuses(dto));
 
-        // ---- A-Status при Abbruch ----
-        if (profile.getAbortState() == AbortState.IN_PROGRESS) {
-            statuses.add("A");
-        }
+        dto.setCurrentStatuses(
+                profile.getActiveProcessSteps()
+                        .stream()
+                        .map(Enum::name)
+                        .collect(Collectors.toSet())
+        );
 
-        dto.setCurrentStatuses(statuses);
 
         // ---- Abort данные для UI ----
         dto.setAbortState(profile.getAbortState() == null ? AbortState.NONE : profile.getAbortState());
@@ -290,7 +286,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     }
 
     private boolean isInventoryNrFilled(Inventory inventory) {
-        if (inventory == null || inventory.getHardwareItems() == null) return true; // ничего не проверяем
+        if (inventory == null || inventory.getHardwareItems() == null) return false; // ничего не проверяем
 
         // Названия оборудования, для которых нужно проверять inventoryNr
         Set<String> requiredTypes = Set.of("Laptop", "Dockingstation", "Monitor");
@@ -327,27 +323,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 && isAccessPartFilledByIt(access);
     }
 
-    @Override
-    public BlockCompletionStatusDto getCompletionStatusByEmployeeId(Long employeeId) {
-        EmployeeProfile profile = profileRepository.findById(employeeId)
-                .orElseThrow(() -> new IllegalArgumentException("Not found"));
 
-        EmployeeBlockStatusDto dto = buildStatusDto(profile);
-
-        BlockCompletionStatusDto status = new BlockCompletionStatusDto();
-        status.setPersonal(dto.isPersonalDataFilled());
-        status.setCompany(dto.isCompanyDataFilled());
-        status.setQualification(dto.isQualificationDataFilled());
-        status.setFinance(dto.isFinanceDataFilled());
-
-        boolean inventoryOk = dto.isInventoryDataFilled() && dto.isInventoryNrFilled();
-        status.setInventory(inventoryOk);
-
-        boolean accessOk = dto.isHrAccessFilled() && dto.isAccessDataFilled() && dto.isSapNumberFilled();
-        status.setAccess(accessOk);
-
-        return status;
-    }
 
     @Override
     public List<EmployeeBlockStatusDto> getArchived() {
