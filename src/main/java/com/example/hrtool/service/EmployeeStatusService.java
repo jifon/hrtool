@@ -1,6 +1,7 @@
 package com.example.hrtool.service;
 
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
+import com.example.hrtool.model.EmployeeProfile;
 
 import java.util.List;
 
@@ -21,10 +22,12 @@ public interface EmployeeStatusService {
                                                            Boolean accessData, Boolean sapNumber);
 
 
-    void handleManualAdvance(Long id, String role);
+//    void handleManualAdvance(Long id, String role);
 
 
     List<EmployeeBlockStatusDto> getArchived();
+
+    EmployeeBlockStatusDto buildStatus(EmployeeProfile profile);
 
 
 }

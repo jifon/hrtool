@@ -14,63 +14,85 @@ public class ProcessStateResolver {
     public static Set<ProcessStep> resolve(EmployeeProfile e,
                                            EmployeeBlockStatusDto dto) {
 
-        // 1️⃣ Abort всегда имеет приоритет
+        Set<ProcessStep> steps = new HashSet<>();
+
+        // =====================================================
+        // 1️⃣ Abort hat höchste Priorität
+        // =====================================================
         if (e.getAbortState() == AbortState.DONE) {
-            return single(ProcessStep.ABORTED);
+            steps.add(ProcessStep.ABORTED);
+            return steps;
         }
 
-        // 2️⃣ Recruiting
-        if (!e.isRecruitingCompleted()) {
-            return single(ProcessStep.RECRUITING);
+        // =====================================================
+        // 2️⃣ Wenn IT komplett abgeschlossen → DONE
+        // =====================================================
+        if (e.isItCompleted()) {
+            steps.add(ProcessStep.DONE);
+            return steps;
         }
 
-        // 3️⃣ Bereichsleiter
-        if (!e.isBereichsleiterCompleted()) {
-            return single(ProcessStep.BEREICHSLEITER);
+        // =====================================================
+        // 3️⃣ Recruiting
+        // =====================================================
+        if (!dto.isPersonalDataFilled()
+                || !dto.isCompanyDataFilled()) {
+
+            steps.add(ProcessStep.RECRUITING);
+            return steps; // Recruiting blockiert alles andere
         }
 
-        // 4️⃣ HR и KAUFL могут быть активны параллельно
+        // =====================================================
+        // 4️⃣ Bereichsleiter bleibt aktiv,
+        // solange einer seiner Blöcke fehlt
+        // =====================================================
+        boolean bereichsleiterNeedsWork =
+                !dto.isQualificationDataFilled()
+                        || !dto.isFinanceDataFilled()
+                        || !dto.isInventoryDataFilled();
 
-        Set<ProcessStep> parallel = new HashSet<>();
+        if (bereichsleiterNeedsWork) {
+            steps.add(ProcessStep.BEREICHSLEITER);
+        }
 
-        // HR может работать только если Qualification + Finance готовы
-        if (!e.isHrCompleted()
+        // =====================================================
+        // 5️⃣ KL darf arbeiten wenn Finance fertig
+        // =====================================================
+        if (dto.isFinanceDataFilled()
+                && !e.isKlCompleted()) {
+
+            steps.add(ProcessStep.KAUFL);
+        }
+
+        // =====================================================
+        // 6️⃣ HR darf arbeiten wenn Finance + Qualification fertig
+        // =====================================================
+        if (dto.isFinanceDataFilled()
                 && dto.isQualificationDataFilled()
-                && dto.isFinanceDataFilled()) {
+                && !e.isHrCompleted()) {
 
-            parallel.add(ProcessStep.HR);
+            steps.add(ProcessStep.HR);
         }
 
-        // Kaufl может работать если Finance готов
-        if (!e.isKlCompleted()
-                && dto.isFinanceDataFilled()) {
-
-            parallel.add(ProcessStep.KAUFL);
-        }
-
-        if (!parallel.isEmpty()) {
-            return parallel;
-        }
-
-        // 5️⃣ IT — строго последний этап
-
+        // =====================================================
+        // 7️⃣ IT nur wenn HR + KL abgeschlossen
+        // =====================================================
         boolean itAllowed =
-                dto.isPersonalDataFilled()       // Personal готов
-                        && dto.isInventoryDataFilled()  // Hardware выбран
-                        && dto.isSapNumberFilled();     // SAP заполнен
+                e.isHrCompleted()
+                        && e.isKlCompleted()
+                        && dto.isPersonalDataFilled()
+                        && dto.isInventoryDataFilled()
+                        && dto.isSapNumberFilled();
 
-        if (!e.isItCompleted() && itAllowed) {
-            return single(ProcessStep.IT);
+        if (itAllowed && !e.isItCompleted()) {
+            // IT darf NUR alleine aktiv sein
+            steps.clear();
+            steps.add(ProcessStep.IT);
+            return steps;
         }
 
-        // 6️⃣ Всё завершено
-        return single(ProcessStep.DONE);
+        return steps;
     }
 
-    private static Set<ProcessStep> single(ProcessStep step) {
-        Set<ProcessStep> set = new HashSet<>();
-        set.add(step);
-        return set;
-    }
 }
 

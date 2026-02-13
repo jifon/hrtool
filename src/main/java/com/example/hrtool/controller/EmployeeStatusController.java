@@ -117,19 +117,19 @@ public class EmployeeStatusController {
                 financeData, inventoryData, accessData, sapNumber);
     }
 
-    @PostMapping("/{id}/advance")
-    public ResponseEntity<?> advanceManual(@PathVariable Long id, Authentication auth) {
-        String role = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .map(r -> r.replace("ROLE_", ""))
-                .findFirst().orElse(null);
-        try {
-            service.handleManualAdvance(id, role);
-            return ResponseEntity.ok().build();
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
+//    @PostMapping("/{id}/advance")
+//    public ResponseEntity<?> advanceManual(@PathVariable Long id, Authentication auth) {
+//        String role = auth.getAuthorities().stream()
+//                .map(GrantedAuthority::getAuthority)
+//                .map(r -> r.replace("ROLE_", ""))
+//                .findFirst().orElse(null);
+//        try {
+//            service.handleManualAdvance(id, role);
+//            return ResponseEntity.ok().build();
+//        } catch (IllegalStateException e) {
+//            return ResponseEntity.badRequest().body(e.getMessage());
+//        }
+//    }
 
     @PostMapping("/process/{id}/next")
     public void nextStep(@PathVariable Long id, Authentication auth) {
