@@ -1,6 +1,5 @@
 package com.example.hrtool.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -29,8 +27,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        System.out.println("JwtAuthenticationFilter");
-
         final String authHeader = request.getHeader("Authorization");
         final String jwt;
         String userEmail = "";
@@ -42,16 +38,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         jwt = authHeader.substring(7);
 
-        System.out.println("EXTRACT USERNAME: " + jwt);
         try{
             userEmail = jwtService.extractUsername(jwt);
-            System.out.println("USERNAME EXTRACTED " + userEmail);
         } catch (Exception e) {
-            System.out.println(e.getLocalizedMessage());
-            System.out.println(e.getMessage());
             if(e.getMessage().contains("JWT expired")){
-
-                System.out.println("TOKEN EXPIRED");
 
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("text/plain");
@@ -66,7 +56,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
             if(!jwtService.isAccessTokenValid(jwt, userDetails)) {
-                System.out.println("TOKEN INVALID");
             }
 
             if (jwtService.isAccessTokenValid(jwt, userDetails)) {

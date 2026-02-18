@@ -61,12 +61,9 @@ public class JwtService {
     }
 
     public String generateAccessToken(String refreshToken){
-        System.out.println("GENERATING ACCESS TOKEN FROM REFRESH TOKEN");
         if(refreshTokenRepository.existsByRefreshToken(refreshToken)){
-            System.out.println("REFRESH TOKEN EXISTS");
             RefreshToken token = refreshTokenRepository.findByRefreshToken(refreshToken).get(0);
             if(token.getExpiresAt().after(new Date())){
-                System.out.println("REFRESH TOKEN NOT EXPIRED");
                 return generateAccessToken(token.getUser(), token.getExpiresAt());
             }
         }

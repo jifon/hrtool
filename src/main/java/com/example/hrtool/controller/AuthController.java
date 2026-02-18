@@ -85,10 +85,8 @@ public class AuthController {
 
     @GetMapping("/refresh")
     public BaseResponse<String> refresh(HttpServletRequest request) {
-        System.out.println("AUTH/REFRESH");
         Cookie[] cookies = request.getCookies();
         if(cookies == null){
-            System.out.println("NO COOKIES");
             return new BaseResponse<>(false, "no refreshToken", null);
         }
         Cookie refreshToken = Arrays.stream(cookies).filter(cookie -> cookie.getName().equals("refreshToken")).findFirst().orElse(null);
