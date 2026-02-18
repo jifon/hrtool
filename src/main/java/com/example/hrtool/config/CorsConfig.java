@@ -20,7 +20,7 @@ public class CorsConfig {
                 registry.addMapping("/**") // for all endpoints
                         //.allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
-                                //cidengIp,
+                                cidengIp,
                                 "http://localhost",
                                 "http://localhost:4200",
                                 "http://localhost:8080",
