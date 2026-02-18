@@ -6,5 +6,5 @@ import lombok.Data;
 public class SimpleNameDto {
     private Long id;
     private String name;
-    private String category; // используется только для SoftwareTool
+    private String category; // wird nur für SoftwareTool verwendet
 }

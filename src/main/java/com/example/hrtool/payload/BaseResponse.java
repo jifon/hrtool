@@ -1,6 +1,5 @@
 package com.example.hrtool.payload;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

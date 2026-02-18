@@ -2,6 +2,7 @@ package com.example.hrtool.service.impl;
 
 import com.example.hrtool.dto.RegisterRequest;
 
+import com.example.hrtool.dto.RegisterRequestWithId;
 import com.example.hrtool.service.BrokerService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,10 +21,11 @@ public class BrokerServiceImpl implements BrokerService {
     private final ObjectMapper mapper;
 
     @Override
-    public void publishNewAccount(RegisterRequest request){
+    public void publishNewAccount(RegisterRequestWithId request){
         String message = null;
         try {
             message = mapper.writeValueAsString(request);
+
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
