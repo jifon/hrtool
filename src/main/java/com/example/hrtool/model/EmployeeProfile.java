@@ -1,6 +1,8 @@
 package com.example.hrtool.model;
 
 
+import com.example.hrtool.model.enums.AbortState;
+import com.example.hrtool.model.enums.ProcessStep;
 import com.example.hrtool.model.options.DegreeOption;
 import com.example.hrtool.model.options.GenderOption;
 import com.example.hrtool.model.options.StatusOption;
@@ -10,6 +12,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -26,19 +30,41 @@ public class EmployeeProfile {
     @Column(name = "current_assigned_role")
     private String currentAssignedRole;
 
-
     private String firstName;
     private String lastName;
 
     private String email;
     private String nameAbbreviation;
 
-//    @Enumerated(EnumType.STRING)
-//    private Gender gender;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AbortState abortState = AbortState.NONE;
+
+    @ManyToOne
+    @JsonIgnore
+    private SystemUser abortInitiatedBy;
+
+    private LocalDateTime abortInitiatedAt;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(name="employee_abort_required_roles",
+            joinColumns=@JoinColumn(name="employee_id"))
+    @Column(name="role")
+    private Set<SystemUser.Role> abortRequiredRoles = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(name="employee_abort_confirmed_roles",
+            joinColumns=@JoinColumn(name="employee_id"))
+    @Column(name="role")
+    private Set<SystemUser.Role> abortConfirmedRoles = new HashSet<>();
+
+    @Column(nullable = false)
+    private boolean processingAborted = false;
 
     @ManyToOne
     private GenderOption gender;
-
 
     private LocalDate birthDate;
     private String residence;
@@ -79,12 +105,8 @@ public class EmployeeProfile {
     @JsonIgnore
     private SystemUser currentlyProcessedBy; // кто сейчас обрабатывает
 
-    @ManyToOne
-    @JsonIgnore
-    private SystemUser abortedBy; // кто abbrechnen (или null)
 
-    @Column(nullable = false, columnDefinition = "boolean default false")
-    private boolean processingAborted; // текущая обработка была прервана (не успешно завершена)
+
 
 
 
@@ -95,6 +117,32 @@ public class EmployeeProfile {
             inverseJoinColumns = @JoinColumn(name = "certification_id")
     )
     private Set<Certification> certifications;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @CollectionTable(
+            name = "employee_active_process_steps",
+            joinColumns = @JoinColumn(name = "employee_id")
+    )
+    @Column(name = "process_step")
+    private Set<ProcessStep> activeProcessSteps = new HashSet<>();
+
+    //поля для отслеживания, какие блоки были заполнены и кем
+    @Column(nullable = false)
+    private boolean recruitingCompleted = false;
+
+    @Column(nullable = false)
+    private boolean bereichsleiterCompleted = false;
+
+    @Column(nullable = false)
+    private boolean hrCompleted = false;
+
+    @Column(nullable = false)
+    private boolean klCompleted = false;
+
+    @Column(nullable = false)
+    private boolean itCompleted = false;
+
 
 }
 

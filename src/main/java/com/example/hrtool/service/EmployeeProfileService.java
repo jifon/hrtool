@@ -10,14 +10,14 @@ public interface EmployeeProfileService {
     // Метод: пользователь начинает обрабатывать сотрудника
     void startProcessing(Long employeeId);
 
-    // Метод: пользователь останавливает (abbrechen) обработку
-    void abortProcessing(Long employeeId);
+//    // Метод: пользователь останавливает (abbrechen) обработку
+//    void abortProcessing(Long employeeId);
 
     // Получить всех сотрудников, обработанных данным пользователем
     List<SimpleEmployeeDto> getProcessedEmployeesOfCurrentUser();
 
-    // Получить всех сотрудников, которых пользователь прервал
-    List<SimpleEmployeeDto> getAbortedByCurrentUser();
+//    // Получить всех сотрудников, которых пользователь прервал
+//    List<SimpleEmployeeDto> getAbortedByCurrentUser();
 
     List<SimpleEmployeeDto> getAllAbortedProfiles();
 

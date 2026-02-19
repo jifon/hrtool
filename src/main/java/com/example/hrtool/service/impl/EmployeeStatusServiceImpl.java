@@ -1,11 +1,10 @@
 package com.example.hrtool.service.impl;
 
-import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.model.*;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeStatusService;
 
-
+import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.example.hrtool.model.EmployeeBlockProgress.BlockStatus.COMPLETED;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +21,6 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     private final ContractInfoRepository contractInfoRepository;
     private final InventoryRepository inventoryRepository;
     private final AccessDataRepository accessDataRepository;
-    private final EmployeeBlockProgressRepository blockProgressRepository;
 
     @Override
     public List<EmployeeBlockStatusDto> getAllStatus() {
@@ -52,46 +49,46 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     }
 
 
-    @Override
-    public void handleManualAdvance(Long employeeId, String role) {
-        EmployeeProfile profile = profileRepository.findById(employeeId)
-                .orElseThrow(() -> new IllegalArgumentException("Not found"));
-
-        EmployeeBlockProgress progress = blockProgressRepository.findById(employeeId)
-                .orElse(new EmployeeBlockProgress());
-
-        EmployeeBlockStatusDto dto = buildStatusDto(profile);
-        List<String> missing = getMissingFieldsForRole(role, dto);
-
-        if (!missing.isEmpty()) {
-            throw new IllegalStateException("Fehlende Felder: " + String.join(", ", missing));
-        }
-
-        switch (role.toUpperCase()) {
-            case "RECRUITING" -> {} // уже доступен Bereichsleiter
-
-            case "BEREICHSLEITER" -> {
-                if (dto.isFinanceDataFilled()) progress.setAssignedToKaufl(true);
-                if (dto.isFinanceDataFilled() && dto.isQualificationDataFilled()) {
-                    progress.setAssignedToHr(true);
-                }
-            }
-
-            case "KL" -> progress.setKaufStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
-            case "HR" -> progress.setHrStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
-            case "IT" -> {
-                progress.setItStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
-                progress.setAccessStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
-            }
-        }
-
-        if (progress.isHrStatusCompleted() && progress.isKaufStatusCompleted()) {
-            progress.setAssignedToIt(true);
-        }
-
-        progress.setEmployeeId(employeeId);
-        blockProgressRepository.save(progress);
-    }
+//    @Override
+//    public void handleManualAdvance(Long employeeId, String role) {
+//        EmployeeProfile profile = profileRepository.findById(employeeId)
+//                .orElseThrow(() -> new IllegalArgumentException("Not found"));
+//
+//        EmployeeBlockProgress progress = blockProgressRepository.findById(employeeId)
+//                .orElse(new EmployeeBlockProgress());
+//
+//        EmployeeBlockStatusDto dto = buildStatusDto(profile);
+//        List<String> missing = getMissingFieldsForRole(role, dto);
+//
+//        if (!missing.isEmpty()) {
+//            throw new IllegalStateException("Fehlende Felder: " + String.join(", ", missing));
+//        }
+//
+//        switch (role.toUpperCase()) {
+//            case "RECRUITING" -> {} // уже доступен Bereichsleiter
+//
+//            case "BEREICHSLEITER" -> {
+//                if (dto.isFinanceDataFilled()) progress.setAssignedToKaufl(true);
+//                if (dto.isFinanceDataFilled() && dto.isQualificationDataFilled()) {
+//                    progress.setAssignedToHr(true);
+//                }
+//            }
+//
+//            case "KL" -> progress.setKaufStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+//            case "HR" -> progress.setHrStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+//            case "IT" -> {
+//                progress.setItStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+//                progress.setAccessStatus(EmployeeBlockProgress.BlockStatus.COMPLETED);
+//            }
+//        }
+//
+//        if (progress.isHrStatusCompleted() && progress.isKaufStatusCompleted()) {
+//            progress.setAssignedToIt(true);
+//        }
+//
+//        progress.setEmployeeId(employeeId);
+//        blockProgressRepository.save(progress);
+//    }
 
     private List<String> getMissingFieldsForRole(String role, EmployeeBlockStatusDto dto) {
         List<String> missing = new ArrayList<>();
@@ -106,9 +103,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 if (!dto.isInventoryDataFilled()) missing.add("Inventardaten");
                 break;
             case "HR":
-//                if (!dto.isAccessDataFilled()) missing.add("Namekürzel / Personalnummer");
                 if (!dto.isHrAccessFilled()) missing.add("Namekürzel / Personalnummer");
-
                 break;
             case "KL":
                 if (!dto.isSapNumberFilled()) missing.add("SAP Nummer");
@@ -161,7 +156,6 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         ContractInfo contract = contractInfoRepository.findByEmployeeId(profile.getId()).orElse(null);
         Inventory inventory = inventoryRepository.findByEmployee_Id(profile.getId()).orElse(null);
         AccessData access = accessDataRepository.findAccessDataByEmployeeId(profile.getId()).orElse(null);
-        EmployeeBlockProgress progress = blockProgressRepository.findById(profile.getId()).orElse(null);
 
         EmployeeBlockStatusDto dto = new EmployeeBlockStatusDto();
         dto.setId(profile.getId());
@@ -175,28 +169,47 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         dto.setInventoryDataFilled(isInventorySelected(inventory));
         dto.setInventoryNrFilled(isInventoryNrFilled(inventory));
 
-
-        dto.setAccessDataFilled(access != null && isAccessDataFilled(access)); // логическая проверка
-
-//        dto.setSapNumberFilled(access != null && notBlank(access.getSapNumber()));
-        dto.setSapNumberFilled(access != null && isAccessPartFilledByKaufl(access));
-
-
-
-        dto.setHrCompleted(progress != null && progress.getHrStatus() == COMPLETED);
-        dto.setKlCompleted(progress != null && progress.getKaufStatus() == COMPLETED);
-        dto.setItCompleted(progress != null && progress.getItStatus() == COMPLETED);
+        // 🔥 ВАЖНО — теперь из EmployeeProfile!
+        dto.setHrCompleted(profile.isHrCompleted());
+        dto.setKlCompleted(profile.isKlCompleted());
+        dto.setItCompleted(profile.isItCompleted());
 
         dto.setHrAccessFilled(access != null && isAccessPartFilledByHr(access));
         dto.setKlAccessFilled(access != null && isAccessPartFilledByKaufl(access));
         dto.setItAccessFilled(access != null && isAccessPartFilledByIt(access));
 
-        dto.setAccessDataFilled(access != null && isAccessDataFilled(access)); // для общей проверки
+        // ВАЖНО: sapNumberFilled = часть KL
         dto.setSapNumberFilled(access != null && isAccessPartFilledByKaufl(access));
 
-        dto.setCurrentStatuses(new HashSet<>(resolveStatuses(dto)));
+        // ВАЖНО: accessDataFilled = ВСЕ части (HR+KL+IT)
+        dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
+
+
+        dto.setCurrentStatuses(
+                profile.getActiveProcessSteps()
+                        .stream()
+                        .map(Enum::name)
+                        .collect(Collectors.toSet())
+        );
+
+
+        // ---- Abort данные для UI ----
+        dto.setAbortState(profile.getAbortState() == null ? AbortState.NONE : profile.getAbortState());
+
+        dto.setAbortRequiredRoles(
+                profile.getAbortRequiredRoles() == null ? null :
+                        profile.getAbortRequiredRoles().stream().map(Enum::name).collect(Collectors.toSet())
+        );
+
+        dto.setAbortConfirmedRoles(
+                profile.getAbortConfirmedRoles() == null ? null :
+                        profile.getAbortConfirmedRoles().stream().map(Enum::name).collect(Collectors.toSet())
+        );
+
+
         return dto;
     }
+
 
     private List<String> resolveStatuses(EmployeeBlockStatusDto dto) {
         List<String> roles = new ArrayList<>();
@@ -272,7 +285,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     }
 
     private boolean isInventoryNrFilled(Inventory inventory) {
-        if (inventory == null || inventory.getHardwareItems() == null) return true; // ничего не проверяем
+        if (inventory == null || inventory.getHardwareItems() == null) return false; // ничего не проверяем
 
         // Названия оборудования, для которых нужно проверять inventoryNr
         Set<String> requiredTypes = Set.of("Laptop", "Dockingstation", "Monitor");
@@ -309,26 +322,18 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 && isAccessPartFilledByIt(access);
     }
 
+
+
     @Override
-    public BlockCompletionStatusDto getCompletionStatusByEmployeeId(Long employeeId) {
-        EmployeeProfile profile = profileRepository.findById(employeeId)
-                .orElseThrow(() -> new IllegalArgumentException("Not found"));
+    public List<EmployeeBlockStatusDto> getArchived() {
+        return profileRepository.findByProcessingAbortedTrue().stream()
+                .map(this::buildStatusDto)
+                .toList();
+    }
 
-        EmployeeBlockStatusDto dto = buildStatusDto(profile);
-
-        BlockCompletionStatusDto status = new BlockCompletionStatusDto();
-        status.setPersonal(dto.isPersonalDataFilled());
-        status.setCompany(dto.isCompanyDataFilled());
-        status.setQualification(dto.isQualificationDataFilled());
-        status.setFinance(dto.isFinanceDataFilled());
-
-        boolean inventoryOk = dto.isInventoryDataFilled() && dto.isInventoryNrFilled();
-        status.setInventory(inventoryOk);
-
-        boolean accessOk = dto.isHrAccessFilled() && dto.isAccessDataFilled() && dto.isSapNumberFilled();
-        status.setAccess(accessOk);
-
-        return status;
+    @Override
+    public EmployeeBlockStatusDto buildStatus(EmployeeProfile profile) {
+        return buildStatusDto(profile);
     }
 
 

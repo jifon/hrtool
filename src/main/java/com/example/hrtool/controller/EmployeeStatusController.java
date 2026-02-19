@@ -1,8 +1,10 @@
 package com.example.hrtool.controller;
 
-import com.example.hrtool.dto.BlockCompletionStatusDto;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
+import com.example.hrtool.model.SystemUser;
+import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.service.EmployeeStatusService;
+import com.example.hrtool.service.NextProcessStepUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,50 @@ import java.util.List;
 public class EmployeeStatusController {
 
     private final EmployeeStatusService service;
+    private final NextProcessStepUseCase nextProcessStepUseCase;
+
+    //ошибка
+    @GetMapping("/archived")
+    public List<EmployeeBlockStatusDto> getArchived() {
+        return service.getArchived();
+    }
+
+    @GetMapping("/dashboard")
+    public List<EmployeeBlockStatusDto> dashboard(Authentication auth) {
+        String roleUpper = extractRole(auth); // HR / RECRUITING / BEREICHSLEITER / IT / KL
+
+        List<EmployeeBlockStatusDto> list = service.getAllStatus();
+
+        for (EmployeeBlockStatusDto dto : list) {
+
+            dto.setAbortState(dto.getAbortState()); // просто пробрасываем
+
+            boolean canStart = dto.getAbortState() == AbortState.NONE
+                    && (roleUpper.equals("HR")
+                    || roleUpper.equals("RECRUITING")
+                    || roleUpper.equals("BEREICHSLEITER"));
+
+            boolean canConfirm = dto.getAbortState() == AbortState.IN_PROGRESS
+                    && dto.getAbortRequiredRoles() != null
+                    && dto.getAbortRequiredRoles().contains(roleUpper)
+                    && (dto.getAbortConfirmedRoles() == null
+                    || !dto.getAbortConfirmedRoles().contains(roleUpper));
+
+            dto.setCanStartAbort(canStart);
+            dto.setCanConfirmAbort(canConfirm);
+        }
+
+        return list;
+    }
+
+    private String extractRole(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElseThrow();
+    }
+
+
 
 
     @Operation(summary = "Get statuses from related to me", description = "Returns all statuses of employees.")
@@ -72,25 +118,35 @@ public class EmployeeStatusController {
                 financeData, inventoryData, accessData, sapNumber);
     }
 
-    @PostMapping("/{id}/advance")
-    public ResponseEntity<?> advanceManual(@PathVariable Long id, Authentication auth) {
-        String role = auth.getAuthorities().stream()
+//    @PostMapping("/{id}/advance")
+//    public ResponseEntity<?> advanceManual(@PathVariable Long id, Authentication auth) {
+//        String role = auth.getAuthorities().stream()
+//                .map(GrantedAuthority::getAuthority)
+//                .map(r -> r.replace("ROLE_", ""))
+//                .findFirst().orElse(null);
+//        try {
+//            service.handleManualAdvance(id, role);
+//            return ResponseEntity.ok().build();
+//        } catch (IllegalStateException e) {
+//            return ResponseEntity.badRequest().body(e.getMessage());
+//        }
+//    }
+
+    @PostMapping("/process/{id}/next")
+    public void nextStep(@PathVariable Long id, Authentication auth) {
+
+        SystemUser.Role role = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .map(r -> r.replace("ROLE_", ""))
-                .findFirst().orElse(null);
-        try {
-            service.handleManualAdvance(id, role);
-            return ResponseEntity.ok().build();
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+                .map(SystemUser.Role::valueOf)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Role not found"));
+
+        nextProcessStepUseCase.proceed(id, role);
     }
 
-    @Operation(summary = "Get block completion status", description = "Returns completion status of each block for the given employee")
-    @GetMapping("/{id}/status")
-    public ResponseEntity<BlockCompletionStatusDto> getBlockCompletionStatus(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getCompletionStatusByEmployeeId(id));
-    }
+
+
 
 
 

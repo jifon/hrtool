@@ -5,6 +5,7 @@ import com.example.hrtool.dto.EmployeeProfileDto;
 import com.example.hrtool.dto.SimpleEmployeeDto;
 import com.example.hrtool.helper.EmployeePatchHelper;
 import com.example.hrtool.model.*;
+import com.example.hrtool.model.enums.ProcessStep;
 import com.example.hrtool.repository.*;
 import com.example.hrtool.service.EmployeeProfileService;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -47,6 +49,14 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         profile.setLastName(lastName);
         profile.setCreatedBy(userRepo.findById(getCurrentUserId())
                 .orElseThrow(() -> new RuntimeException("Creator not found")));
+
+        profile.setActiveProcessSteps(Set.of(ProcessStep.RECRUITING));
+
+        profile.setRecruitingCompleted(false);
+        profile.setBereichsleiterCompleted(false);
+        profile.setHrCompleted(false);
+        profile.setKlCompleted(false);
+        profile.setItCompleted(false);
         return repository.save(profile).getId();
     }
 
@@ -67,26 +77,26 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         userRepo.save(user);
     }
 
-    // Метод: пользователь останавливает (abbrechen) обработку
-    @Override
-    public void abortProcessing(Long employeeId) {
-
-        Long userId = getCurrentUserId();
-        EmployeeProfile employee = repository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-
-        SystemUser user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        employee.setAbortedBy(user);
-        employee.setProcessingAborted(true);
-        repository.save(employee);
-
-        if (!user.getProcessedEmployees().contains(employee)) {
-            user.getProcessedEmployees().add(employee);
-            userRepo.save(user);
-        }
-    }
+//    // Метод: пользователь останавливает (abbrechen) обработку
+//    @Override
+//    public void abortProcessing(Long employeeId) {
+//
+//        Long userId = getCurrentUserId();
+//        EmployeeProfile employee = repository.findById(employeeId)
+//                .orElseThrow(() -> new RuntimeException("Employee not found"));
+//
+//        SystemUser user = userRepo.findById(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        employee.setAbortedBy(user);
+//        employee.setProcessingAborted(true);
+//        repository.save(employee);
+//
+//        if (!user.getProcessedEmployees().contains(employee)) {
+//            user.getProcessedEmployees().add(employee);
+//            userRepo.save(user);
+//        }
+//    }
 
     private Long getCurrentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -115,17 +125,17 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     }
 
 
-    // Получить всех сотрудников, которых пользователь прервал
-    @Override
-    public List<SimpleEmployeeDto> getAbortedByCurrentUser( ) {
-        Long userId = getCurrentUserId();
-        SystemUser user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return repository.findByAbortedBy(user).stream()
-                .map(this::toSimpleDto)
-                .collect(Collectors.toList());
-    }
+//    // Получить всех сотрудников, которых пользователь прервал
+//    @Override
+//    public List<SimpleEmployeeDto> getAbortedByCurrentUser( ) {
+//        Long userId = getCurrentUserId();
+//        SystemUser user = userRepo.findById(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        return repository.findByAbortedBy(user).stream()
+//                .map(this::toSimpleDto)
+//                .collect(Collectors.toList());
+//    }
 
     @Override
     public List<SimpleEmployeeDto> getAllAbortedProfiles() {
@@ -184,6 +194,15 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     public EmployeeProfileDto create(EmployeeProfileDto dto) {
         EmployeeProfile profile = new EmployeeProfile();
         employeePatchHelper.patchEntity(profile, dto);
+
+        profile.setActiveProcessSteps(Set.of(ProcessStep.RECRUITING));
+
+        profile.setRecruitingCompleted(false);
+        profile.setBereichsleiterCompleted(false);
+        profile.setHrCompleted(false);
+        profile.setKlCompleted(false);
+        profile.setItCompleted(false);
+
         return toDto(repository.save(profile));
     }
 

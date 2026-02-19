@@ -1,5 +1,6 @@
 package com.example.hrtool.dto;
 
+import com.example.hrtool.model.enums.AbortState;
 import jakarta.persistence.Column;
 import lombok.Data;
 
@@ -33,6 +34,15 @@ public class EmployeeBlockStatusDto {
     private boolean hrAccessFilled;
     private boolean klAccessFilled;
     private boolean itAccessFilled;
+
+    private AbortState abortState;
+
+    private boolean canStartAbort;
+
+    private boolean canConfirmAbort;
+
+    private Set<String> abortRequiredRoles;
+    private Set<String> abortConfirmedRoles;
 
     public boolean isHrAccessFilled() {
         return hrAccessFilled;

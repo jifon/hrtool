@@ -37,11 +37,11 @@ public class EmployeeProfileController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/{employeeId}/abort/")
-    public ResponseEntity<Void> abortProcessing(@PathVariable Long employeeId) {
-        service.abortProcessing(employeeId);
-        return ResponseEntity.ok().build();
-    }
+//    @PostMapping("/{employeeId}/abort/")
+//    public ResponseEntity<Void> abortProcessing(@PathVariable Long employeeId) {
+//        service.abortProcessing(employeeId);
+//        return ResponseEntity.ok().build();
+//    }
 
     @GetMapping("/processed")
     public ResponseEntity<List<SimpleEmployeeDto>> getProcessedForCurrentUser() {
@@ -53,10 +53,10 @@ public class EmployeeProfileController {
         return ResponseEntity.ok(service.getAllProcessedProfiles());
     }
 
-    @GetMapping("/aborted")
-    public ResponseEntity<List<SimpleEmployeeDto>> getAbortedForCurrentUser() {
-        return ResponseEntity.ok(service.getAbortedByCurrentUser());
-    }
+//    @GetMapping("/aborted")
+//    public ResponseEntity<List<SimpleEmployeeDto>> getAbortedForCurrentUser() {
+//        return ResponseEntity.ok(service.getAbortedByCurrentUser());
+//    }
 
     @GetMapping("/aborted/all")
     public ResponseEntity<List<SimpleEmployeeDto>> getAllAbortedProfiles() {
