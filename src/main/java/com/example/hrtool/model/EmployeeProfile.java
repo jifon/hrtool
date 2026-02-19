@@ -30,16 +30,11 @@ public class EmployeeProfile {
     @Column(name = "current_assigned_role")
     private String currentAssignedRole;
 
-
     private String firstName;
     private String lastName;
 
     private String email;
     private String nameAbbreviation;
-
-//    @Enumerated(EnumType.STRING)
-//    private Gender gender;
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -50,25 +45,26 @@ public class EmployeeProfile {
     private SystemUser abortInitiatedBy;
 
     private LocalDateTime abortInitiatedAt;
-    private LocalDateTime abortFinalizedAt;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
-    @CollectionTable(name="employee_abort_required_roles", joinColumns=@JoinColumn(name="employee_id"))
+    @CollectionTable(name="employee_abort_required_roles",
+            joinColumns=@JoinColumn(name="employee_id"))
     @Column(name="role")
     private Set<SystemUser.Role> abortRequiredRoles = new HashSet<>();
 
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
-    @CollectionTable(name="employee_abort_confirmed_roles", joinColumns=@JoinColumn(name="employee_id"))
+    @CollectionTable(name="employee_abort_confirmed_roles",
+            joinColumns=@JoinColumn(name="employee_id"))
     @Column(name="role")
     private Set<SystemUser.Role> abortConfirmedRoles = new HashSet<>();
 
-
+    @Column(nullable = false)
+    private boolean processingAborted = false;
 
     @ManyToOne
     private GenderOption gender;
-
 
     private LocalDate birthDate;
     private String residence;
@@ -109,12 +105,8 @@ public class EmployeeProfile {
     @JsonIgnore
     private SystemUser currentlyProcessedBy; // кто сейчас обрабатывает
 
-    @ManyToOne
-    @JsonIgnore
-    private SystemUser abortedBy; // кто abbrechnen (или null)
 
-    @Column(nullable = false, columnDefinition = "boolean default false")
-    private boolean processingAborted; // текущая обработка была прервана (не успешно завершена)
+
 
 
 

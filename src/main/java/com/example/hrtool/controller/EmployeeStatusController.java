@@ -22,6 +22,7 @@ public class EmployeeStatusController {
     private final EmployeeStatusService service;
     private final NextProcessStepUseCase nextProcessStepUseCase;
 
+    //ошибка
     @GetMapping("/archived")
     public List<EmployeeBlockStatusDto> getArchived() {
         return service.getArchived();

@@ -27,12 +27,12 @@ public interface EmployeeProfileRepository extends JpaRepository<EmployeeProfile
     // Найти всех, кого в данный момент обрабатывает пользователь
     List<EmployeeProfile> findByCurrentlyProcessedBy(SystemUser user);
 
-    // Найти всех, кого отменил пользователь
-    List<EmployeeProfile> findByAbortedBy(SystemUser user);
+//    // Найти всех, кого отменил пользователь
+//    List<EmployeeProfile> findByAbortedBy(SystemUser user);
 
-    // Найти всех, кого пользователь когда-либо обрабатывал (обрабатывал или отменял)
-    @Query("SELECT e FROM EmployeeProfile e WHERE e.currentlyProcessedBy = :user OR e.abortedBy = :user")
-    List<EmployeeProfile> findAllHandledBy(@Param("user") SystemUser user);
+//    // Найти всех, кого пользователь когда-либо обрабатывал (обрабатывал или отменял)
+//    @Query("SELECT e FROM EmployeeProfile e WHERE e.currentlyProcessedBy = :user OR e.abortedBy = :user")
+//    List<EmployeeProfile> findAllHandledBy(@Param("user") SystemUser user);
 
     List<EmployeeProfile> findByProcessingAbortedTrue();
 

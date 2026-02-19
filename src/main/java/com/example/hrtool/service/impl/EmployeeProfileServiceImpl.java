@@ -77,26 +77,26 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         userRepo.save(user);
     }
 
-    // Метод: пользователь останавливает (abbrechen) обработку
-    @Override
-    public void abortProcessing(Long employeeId) {
-
-        Long userId = getCurrentUserId();
-        EmployeeProfile employee = repository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-
-        SystemUser user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        employee.setAbortedBy(user);
-        employee.setProcessingAborted(true);
-        repository.save(employee);
-
-        if (!user.getProcessedEmployees().contains(employee)) {
-            user.getProcessedEmployees().add(employee);
-            userRepo.save(user);
-        }
-    }
+//    // Метод: пользователь останавливает (abbrechen) обработку
+//    @Override
+//    public void abortProcessing(Long employeeId) {
+//
+//        Long userId = getCurrentUserId();
+//        EmployeeProfile employee = repository.findById(employeeId)
+//                .orElseThrow(() -> new RuntimeException("Employee not found"));
+//
+//        SystemUser user = userRepo.findById(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        employee.setAbortedBy(user);
+//        employee.setProcessingAborted(true);
+//        repository.save(employee);
+//
+//        if (!user.getProcessedEmployees().contains(employee)) {
+//            user.getProcessedEmployees().add(employee);
+//            userRepo.save(user);
+//        }
+//    }
 
     private Long getCurrentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -125,17 +125,17 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     }
 
 
-    // Получить всех сотрудников, которых пользователь прервал
-    @Override
-    public List<SimpleEmployeeDto> getAbortedByCurrentUser( ) {
-        Long userId = getCurrentUserId();
-        SystemUser user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return repository.findByAbortedBy(user).stream()
-                .map(this::toSimpleDto)
-                .collect(Collectors.toList());
-    }
+//    // Получить всех сотрудников, которых пользователь прервал
+//    @Override
+//    public List<SimpleEmployeeDto> getAbortedByCurrentUser( ) {
+//        Long userId = getCurrentUserId();
+//        SystemUser user = userRepo.findById(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found"));
+//
+//        return repository.findByAbortedBy(user).stream()
+//                .map(this::toSimpleDto)
+//                .collect(Collectors.toList());
+//    }
 
     @Override
     public List<SimpleEmployeeDto> getAllAbortedProfiles() {

@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.example.hrtool.model.EmployeeBlockProgress.BlockStatus.COMPLETED;
 
 @Service
 @RequiredArgsConstructor
@@ -206,6 +205,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                 profile.getAbortConfirmedRoles() == null ? null :
                         profile.getAbortConfirmedRoles().stream().map(Enum::name).collect(Collectors.toSet())
         );
+
 
         return dto;
     }
