@@ -22,6 +22,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.Date;
 
 @Service
@@ -61,15 +62,14 @@ public class AuthServiceImpl implements AuthService {
         String accessToken = jwtService.generateAccessToken(user, expirationDate);
         requestWithId.setId(user.getId());
 
-        //rabbitMQClient.publishNewAccount(requestWithId);
         try {
 
             String message = mapper.writeValueAsString(requestWithId);
             OutboxEvent outboxEvent = new OutboxEvent();
             outboxEvent.setType(OutboxEventType.NEW_ACCOUNT);
+            outboxEvent.setTimestamp(Instant.now());
             outboxEvent.setPayload(message);
-            requestWithId.setOutboxId(outboxEventRepository.save(outboxEvent).getId());
-            rabbitMQClient.publishNewAccount(requestWithId);
+            outboxEventRepository.save(outboxEvent);
             return new InternalAuthResponse(accessToken, refreshToken, user.getFullName(), user.getRole().toString() );
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);

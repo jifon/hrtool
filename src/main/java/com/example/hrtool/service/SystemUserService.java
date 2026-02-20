@@ -1,5 +1,6 @@
 package com.example.hrtool.service;
 
+import com.example.hrtool.dto.ChangePasswordDto;
 import com.example.hrtool.dto.SystemUserDto;
 import com.example.hrtool.dto.UserNameEmailDto;
 
@@ -17,5 +18,7 @@ public interface SystemUserService {
     SystemUserDto updateCurrentUser(String username, SystemUserDto dto);
 
     boolean updateOwnProfile(String email, SystemUserDto dto);
+
+    void changePassword(ChangePasswordDto dto, Long id);
 }
 

@@ -50,9 +50,14 @@ public class OutboxPoller {
         switch(event.getType()){
             case NEW_ACCOUNT:
                 rabbitMQClient.publishNewAccount(event.getPayload());
+                break;
+            case CHANGE_PASSWORD:
+                rabbitMQClient.publishChangePassword(event.getPayload());
+                break;
             default:
                 System.out.println("OutboxPoller - Unknown event type");
                 return false;
         }
+        return true;
     }
 }

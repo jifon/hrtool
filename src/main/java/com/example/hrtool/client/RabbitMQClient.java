@@ -26,35 +26,15 @@ public class RabbitMQClient {
     private String exchangeName;
     @Value("${hrtool.rabbitmq.RoutingKey.publishNewAccount}")
     private String publishNewAccRoutingKey;
+    @Value("${hrtool.rabbitmq.RoutingKey.publishChangePassword}")
+    private String publishChangePasswordRoutingKey;
 
-    public void publishNewAccount(RegisterRequestWithId request){
-        String message = null;
-        try {
-            message = mapper.writeValueAsString(request);
-            publishNewAccount(message);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
+    //this is called from the outboxEventPoller, which deletes the event itself, so we dont need to delete the event ourself
     public void publishNewAccount(String request){
         rabbitTemplate.convertAndSend(exchangeName, publishNewAccRoutingKey, request);
     }
 
-    @RabbitListener(queues = "#{newAccQ()}")
-    public void handleNewMessage(String message, @Header(AmqpHeaders.RECEIVED_ROUTING_KEY) String routingKey) {
-        System.out.println("receiving new message: " + message);
-        try{
-            switch(routingKey){
-                case "account.create.answer":
-                case "account.changePW.answer":
-                    outboxEventRepository.deleteById(Long.parseLong(message));
-                    break;
-                default:
-            }
-
-        }catch (Exception e){
-            throw new AmqpException("Error processing message", e);
-        }
+    public void publishChangePassword(String payload){
+        rabbitTemplate.convertAndSend(exchangeName, publishChangePasswordRoutingKey, payload);
     }
 }

@@ -10,5 +10,4 @@ public class RegisterRequestWithId {
     private String fullName;
     private SystemUser.Role role;
     private Long id;
-    private Long outboxId;
 }
