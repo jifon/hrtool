@@ -60,6 +60,9 @@ public class EmployeeProfileDto {
     //private String email;
     private String businessPhone;
 
+    private boolean canEdit;
+
+
 
 }
 

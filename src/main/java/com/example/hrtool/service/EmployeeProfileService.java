@@ -22,7 +22,7 @@ public interface EmployeeProfileService {
     List<SimpleEmployeeDto> getAllAbortedProfiles();
 
     List<EmployeeProfileDto> getAll();
-    EmployeeProfileDto getById(Long id);
+    EmployeeProfileDto getById(Long id, String role);
     EmployeeProfileDto create(EmployeeProfileDto dto);
     EmployeeProfileDto update(Long id, EmployeeProfileDto dto);
     void delete(Long id);

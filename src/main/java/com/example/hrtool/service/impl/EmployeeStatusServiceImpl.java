@@ -185,12 +185,17 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         dto.setAccessDataFilled(access != null && isAccessDataFilled(access));
 
 
-        dto.setCurrentStatuses(
-                profile.getActiveProcessSteps()
-                        .stream()
-                        .map(Enum::name)
-                        .collect(Collectors.toSet())
-        );
+
+        Set<String> statuses = profile.getActiveProcessSteps()
+                .stream()
+                .map(Enum::name)
+                .collect(Collectors.toSet());
+
+        if (profile.getAbortState() == AbortState.IN_PROGRESS) {
+            statuses.add("A");
+        }
+
+        dto.setCurrentStatuses(statuses);
 
 
         // ---- Abort данные для UI ----

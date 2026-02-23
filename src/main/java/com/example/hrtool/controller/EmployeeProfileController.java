@@ -7,6 +7,7 @@ import com.example.hrtool.payload.BaseResponse;
 import com.example.hrtool.service.EmployeeProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
@@ -72,8 +73,14 @@ public class EmployeeProfileController {
     }
 
     @GetMapping("/{id}")
-    public BaseResponse<EmployeeProfileDto> get(@PathVariable Long id) {
-        return new BaseResponse<>(true, "OK", service.getById(id));
+    public BaseResponse<EmployeeProfileDto> get(@PathVariable Long id,
+                                                Authentication auth) {
+        String role = auth.getAuthorities().stream()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .findFirst()
+                .orElse(null);
+
+        return new BaseResponse<>(true, "OK", service.getById(id, role));
     }
 //    @GetMapping("personal/{id}")
 //    public BaseResponse<EmployeeProfileDto> getPersonalData(@PathVariable Long id) {
