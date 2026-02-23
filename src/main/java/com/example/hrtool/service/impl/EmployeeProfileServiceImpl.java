@@ -177,9 +177,32 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     }
 
     @Override
-    public EmployeeProfileDto getById(Long id) {
+    public EmployeeProfileDto getById(Long id, String role) {
         return repository.findById(id)
-                .map(this::toDto)
+                .map(profile -> {
+
+                    EmployeeProfileDto dto = toDto(profile);
+
+                    boolean roleIsActive = profile.getActiveProcessSteps()
+                            .stream()
+                            .map(Enum::name)
+                            .anyMatch(step ->
+                                    step.equals(role)
+                                            || (step.equals("KAUFL") && role.equals("KL"))
+                            );
+
+                    boolean bereichsleiterException =
+                            role.equals("BEREICHSLEITER")
+                                    && profile.getActiveProcessSteps()
+                                    .stream()
+                                    .anyMatch(step -> step.name().equals("RECRUITING"));
+
+                    boolean canEdit = roleIsActive || bereichsleiterException;
+
+                    dto.setCanEdit(canEdit);
+
+                    return dto;
+                })
                 .orElse(null);
     }
 
