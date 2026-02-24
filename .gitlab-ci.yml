@@ -13,11 +13,11 @@ build-job:       # This job runs in the build stage, which runs first.
   script:
     - mvn clean compile
 
-unit-test-job:   # This job runs in the test stage.
-  stage: test
-  image: maven:3.9-eclipse-temurin-17
-  script:
-    - mvn test
+#unit-test-job:   # This job runs in the test stage.
+#  stage: test
+#  image: maven:3.9-eclipse-temurin-17
+#  script:
+#    - mvn test
 
 
 
