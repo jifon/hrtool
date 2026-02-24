@@ -31,6 +31,8 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<ExternalAuthResponse> register(@RequestBody RegisterRequest request) {
 
+        System.out.println("auth/register called");
+
         try{
             InternalAuthResponse authresponse = authService.register(request);
 
@@ -58,6 +60,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ExternalAuthResponse> login(@RequestBody AuthRequest request) {
+        System.out.println("auth/login called");
         try{
             InternalAuthResponse authresponse = authService.login(request);
 

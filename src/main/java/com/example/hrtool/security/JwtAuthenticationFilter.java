@@ -27,14 +27,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
+        System.out.println("JwtAuthenticationFilter");
+
         final String authHeader = request.getHeader("Authorization");
         final String jwt;
         String userEmail = "";
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.out.println("JwtAuthenticationFilter - no Header");
             filterChain.doFilter(request, response);
             return;
         }
+
+        System.out.println("JwtAuthenticationFilter - with Header");
 
         jwt = authHeader.substring(7);
 
