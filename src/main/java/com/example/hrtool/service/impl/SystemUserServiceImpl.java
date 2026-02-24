@@ -1,13 +1,21 @@
 package com.example.hrtool.service.impl;
 
+import com.example.hrtool.dto.ChangePasswordDto;
 import com.example.hrtool.dto.SystemUserDto;
 import com.example.hrtool.dto.UserNameEmailDto;
+import com.example.hrtool.model.OutboxEvent;
 import com.example.hrtool.model.SystemUser;
+import com.example.hrtool.model.enums.OutboxEventType;
+import com.example.hrtool.repository.OutboxEventRepository;
 import com.example.hrtool.repository.SystemUserRepository;
 import com.example.hrtool.service.SystemUserService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,7 +24,10 @@ import java.util.Optional;
 public class SystemUserServiceImpl implements SystemUserService {
 
     private final SystemUserRepository repository;
+    private final OutboxEventRepository outboxEventRepository;
 
+    private final PasswordEncoder passwordEncoder;
+    private final ObjectMapper mapper;
 
     @Override
     public Optional<UserNameEmailDto> getUserNameAndEmail(Long id) {
@@ -80,6 +91,29 @@ public class SystemUserServiceImpl implements SystemUserService {
 
         repository.save(user);
         return true;
+    }
+
+    @Override
+    public void changePassword(ChangePasswordDto dto, Long id) {
+        if(repository.findById(id).get().getRole() != SystemUser.Role.ADMIN){
+            throw new RuntimeException("Nur Admins können Passwörter ändern!");
+        }
+        if(!repository.existsById(dto.getId())) {
+            throw new RuntimeException("User not found");
+        }
+        SystemUser user = repository.findById(dto.getId()).get();
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        repository.save(user);
+        dto.setNewPassword(passwordEncoder.encode(dto.getNewPassword()));
+        OutboxEvent outboxEvent = new OutboxEvent();
+        outboxEvent.setType(OutboxEventType.CHANGE_PASSWORD);
+        outboxEvent.setTimestamp(Instant.now());
+        try {
+            outboxEvent.setPayload(mapper.writeValueAsString(dto));
+            outboxEventRepository.save(outboxEvent);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 

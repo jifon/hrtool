@@ -1,8 +1,10 @@
 package com.example.hrtool.controller;
 
+import com.example.hrtool.dto.ChangePasswordDto;
 import com.example.hrtool.dto.SystemUserDto;
 import com.example.hrtool.dto.UserNameEmailDto;
 import com.example.hrtool.payload.BaseResponse;
+import com.example.hrtool.security.JwtService;
 import com.example.hrtool.service.SystemUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SystemUserController {
     private final SystemUserService service;
+    private final JwtService jwtService;
 
     @GetMapping("/{id}")
     public ResponseEntity<UserNameEmailDto> getNameAndEmail(@PathVariable Long id) {
@@ -53,6 +56,18 @@ public class SystemUserController {
             return ResponseEntity.ok(new BaseResponse<>(true, "Profil aktualisiert", null));
         } else {
             return ResponseEntity.status(400).body(new BaseResponse<>(false, "Fehler beim Speichern", null));
+        }
+    }
+
+    @PutMapping("/changePassword")
+    public BaseResponse<?> changePassword(@RequestBody ChangePasswordDto dto, @RequestHeader("Authorization") String authHeader) {
+        try{
+            String jwt = authHeader.substring(7);
+            Long tokenId = jwtService.extractSystemUserId(jwt);
+            service.changePassword(dto, tokenId);
+            return new BaseResponse<>(true, "OK", null);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
