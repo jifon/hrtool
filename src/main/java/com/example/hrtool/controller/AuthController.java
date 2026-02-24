@@ -61,14 +61,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ExternalAuthResponse> login(@RequestBody AuthRequest request) {
 
-        Error err = new Error("auth/login called");
-
-        err.printStackTrace();
-        if(!err.equals("test")){
-            throw err;
-        }
-
-
         System.out.println("auth/login called");
         try{
             InternalAuthResponse authresponse = authService.login(request);

@@ -24,12 +24,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         System.out.println("SecurityFilterChain");
-        Error err = new Error("securityFilterChain called");
 
-        err.printStackTrace();
-        if(!err.equals("test")){
-            throw err;
-        }
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
