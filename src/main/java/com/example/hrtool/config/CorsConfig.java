@@ -14,6 +14,14 @@ public class CorsConfig {
 
     @Bean
     public WebMvcConfigurer corsConfigurer() {
+
+        Error err = new Error("corsConfig called");
+
+        err.printStackTrace();
+        if(!err.equals("test")){
+            throw err;
+        }
+
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {

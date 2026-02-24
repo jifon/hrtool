@@ -4,6 +4,7 @@ import com.example.hrtool.dto.ChangePasswordDto;
 import com.example.hrtool.dto.SystemUserDto;
 import com.example.hrtool.dto.UserNameEmailDto;
 import com.example.hrtool.payload.BaseResponse;
+import com.example.hrtool.repository.SystemUserRepository;
 import com.example.hrtool.security.JwtService;
 import com.example.hrtool.service.SystemUserService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,9 @@ import java.util.List;
 @RequestMapping("/api/system-users")
 @RequiredArgsConstructor
 public class SystemUserController {
+
+    private final SystemUserRepository systemUserRepository;
+
     private final SystemUserService service;
     private final JwtService jwtService;
 
@@ -69,6 +73,12 @@ public class SystemUserController {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @GetMapping("/numOfUsers")
+    public BaseResponse<Long> numOfUsers(){
+        long users = systemUserRepository.count();
+        return new BaseResponse<Long>(true, "OK", users);
     }
 
 }

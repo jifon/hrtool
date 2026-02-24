@@ -24,11 +24,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         System.out.println("SecurityFilterChain");
+        Error err = new Error("securityFilterChain called");
+
+        err.printStackTrace();
+        if(!err.equals("test")){
+            throw err;
+        }
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers("/api/system-users/numOfUsers").permitAll()
                         .requestMatchers(
                                 //"/auth/login",
                                 "/swagger-ui/**",
@@ -44,7 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/contracts/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/inventory/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/access/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
-                        .requestMatchers("/api/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
+                        //.requestMatchers("/api/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/auth/register").hasAnyRole("ADMIN")
                         .requestMatchers("/auth/refresh").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .anyRequest().authenticated()
