@@ -23,16 +23,15 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
+                /*registry.addMapping("/**")
                         .allowedOriginPatterns("*")
                         .allowedMethods("*")
                         .allowedHeaders("*")
-                        .allowCredentials(true);
+                        .allowCredentials(true);*/
 
-                /*registry.addMapping("/**") // for all endpoints
+                registry.addMapping("/**") // for all endpoints
                         //.allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
-                                "*",
                                 cidengIp,
                                 "http://localhost",
                                 "http://localhost:4200",
@@ -47,7 +46,6 @@ public class CorsConfig {
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
                         .allowedHeaders("*") // allow all headers
                         .allowCredentials(true); // for cookies, if we will need them
-                 */
             }
         };
     }
