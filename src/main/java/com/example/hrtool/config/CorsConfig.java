@@ -28,8 +28,13 @@ public class CorsConfig {
                         .allowedMethods("*")
                         .allowedHeaders("*")
                         .allowCredentials(true);*/
+                registry.addMapping("/**")
+                        .allowedOrigins("https://hrtool.cideng.net")
+                        .allowedMethods("*")
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
 
-                registry.addMapping("/**") // for all endpoints
+                /*registry.addMapping("/**") // for all endpoints
                         //.allowedOrigins("http://localhost:4200")
                         .allowedOrigins(
                                 cidengIp,
@@ -45,7 +50,7 @@ public class CorsConfig {
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
                         .allowedHeaders("*") // allow all headers
-                        .allowCredentials(true); // for cookies, if we will need them
+                        .allowCredentials(true); // for cookies, if we will need them */
             }
         };
     }
