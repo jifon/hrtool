@@ -9,7 +9,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class CorsConfig {
 
-    @Value("${hrtool.cors.cideon-ip}")
+    @Value("${hrtool.cors.cideonip}")
     private String cidengIp;
 
 
