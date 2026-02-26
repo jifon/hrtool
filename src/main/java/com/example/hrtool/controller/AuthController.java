@@ -89,7 +89,13 @@ public class AuthController {
 
     @GetMapping("/refresh")
     public BaseResponse<String> refresh(HttpServletRequest request) {
+
+        System.out.println("refresh called in authController");
+
         Cookie[] cookies = request.getCookies();
+
+        System.out.println("cookies: " + cookies);
+
         if(cookies == null){
             return new BaseResponse<>(false, "no refreshToken", null);
         }

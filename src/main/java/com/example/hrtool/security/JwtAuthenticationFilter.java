@@ -47,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             userEmail = jwtService.extractUsername(jwt);
         } catch (Exception e) {
             if(e.getMessage().contains("JWT expired")){
-
+                //wichtig, dass es diese Nachricht ist (401), damit der Fehler im Frontend richtig erkannt wird
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("text/plain");
                 response.getWriter().write("accessToken Expired");
