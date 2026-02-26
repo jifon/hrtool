@@ -48,6 +48,9 @@ public class JwtService {
     }
 
     public String generateRefreshToken(Long id){
+
+        System.out.println("refreshToken MaxAge = " + refreshMaxAge);
+        System.out.println("accessToken MaxAge = " + accessMaxAge);
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setUser(systemUserRepository.findById(id).orElseThrow());
         refreshToken.setExpiresAt(new Date(System.currentTimeMillis() + 1000 * refreshMaxAge));
@@ -61,6 +64,7 @@ public class JwtService {
     }
 
     public String generateAccessToken(String refreshToken){
+
         if(refreshTokenRepository.existsByRefreshToken(refreshToken)){
             RefreshToken token = refreshTokenRepository.findByRefreshToken(refreshToken).get(0);
             if(token.getExpiresAt().after(new Date())){
