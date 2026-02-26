@@ -42,6 +42,7 @@ public class SecurityConfig {
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll()
+                        .requestMatchers("/auth/register").permitAll()
                         .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/locations/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/positions/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
@@ -50,7 +51,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/inventory/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .requestMatchers("/api/access/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         //.requestMatchers("/api/**").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
-                        .requestMatchers("/auth/register").hasAnyRole("ADMIN")
                         .requestMatchers("/auth/refresh").hasAnyRole("ADMIN", "RECRUITING", "HR", "IT", "KL", "BEREICHSLEITER")
                         .anyRequest().authenticated()
                 )

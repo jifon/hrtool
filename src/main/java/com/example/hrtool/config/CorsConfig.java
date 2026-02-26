@@ -23,34 +23,11 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                /*registry.addMapping("/**")
-                        .allowedOriginPatterns("*")
-                        .allowedMethods("*")
-                        .allowedHeaders("*")
-                        .allowCredentials(true);*/
                 registry.addMapping("/**")
-                        .allowedOrigins("https://hrtool.cideng.net")
+                        .allowedOrigins(cidengIp)
                         .allowedMethods("*")
                         .allowedHeaders("*")
                         .allowCredentials(true);
-
-                /*registry.addMapping("/**") // for all endpoints
-                        //.allowedOrigins("http://localhost:4200")
-                        .allowedOrigins(
-                                cidengIp,
-                                "http://localhost",
-                                "http://localhost:4200",
-                                "http://localhost:8080",
-                                "http://localhost:8090",
-                                "http://127.0.0.1",
-                                "http://frontend",
-                                "http://HR_Backend",
-                                "http://TT_Backend",
-                                "http://localhost:4200"
-                        )
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") // allowed methods
-                        .allowedHeaders("*") // allow all headers
-                        .allowCredentials(true); // for cookies, if we will need them */
             }
         };
     }
