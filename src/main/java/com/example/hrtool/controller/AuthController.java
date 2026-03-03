@@ -80,8 +80,8 @@ public class AuthController {
                     .build();
 
             ResponseCookie testCookie = ResponseCookie.from("testCookie", "testValue123").build();
-            ResponseCookie testCookie2 = ResponseCookie.from("testCookie2", "CookieWithPathAuth").path("/auth").build();
-            ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/auth/Refresh").build();
+            ResponseCookie testCookie2 = ResponseCookie.from("testCookie2", "CookieWithPathAuth").path("/hr/auth").build();
+            ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/hr/auth/Refresh").build();
             ResponseCookie testCookie4 = ResponseCookie.from("testCookie4", "HTTPOnly").httpOnly(true).build();
             ResponseCookie testCookie5 = ResponseCookie.from("testCookie5", "SameSite").sameSite("Strict").build();
             ResponseCookie testCookie6 = ResponseCookie.from("testCookie5", "Secure").secure(true).build();
@@ -119,6 +119,8 @@ public class AuthController {
         if(refreshToken == null || refreshToken.getValue() == null){
             System.out.println(cookies);
             return new BaseResponse<>(false, "no refreshToken", null);
+        }else{
+            System.out.println("refreshToken war nicht null, jetzt wird ein neues AccessToken generiert");
         }
         return new BaseResponse<>(true, "new AccessToken", authService.refresh(refreshToken.getValue()));
     }
