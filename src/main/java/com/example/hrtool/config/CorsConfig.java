@@ -24,7 +24,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins(cidengIp, "localhost:4200")
+                        .allowedOrigins(cidengIp)
                         .allowedMethods("*")
                         .allowedHeaders("*")
                         .allowCredentials(true);
