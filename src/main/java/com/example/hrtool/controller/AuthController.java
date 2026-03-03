@@ -84,10 +84,10 @@ public class AuthController {
             ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/hr/auth/refresh").build();
             ResponseCookie testCookie4 = ResponseCookie.from("testCookie4", "HTTPOnly").httpOnly(true).build();
             ResponseCookie testCookie5 = ResponseCookie.from("testCookie5", "SameSite").sameSite("Strict").build();
-            ResponseCookie testCookie6 = ResponseCookie.from("testCookie5", "Secure").secure(true).build();
-            ResponseCookie testCookie7 = ResponseCookie.from("testCookie6", "HTTPOnlySecure").secure(true).httpOnly(true).build();
-            ResponseCookie testCookie8 = ResponseCookie.from("testCookie7", "SameSiteSecure").secure(true).sameSite("Strict").build();
-            ResponseCookie testCookie9 = ResponseCookie.from("testCookie8", "SecureSameSiteHttpOny").secure(true).sameSite("Strict").httpOnly(true).build();
+            ResponseCookie testCookie6 = ResponseCookie.from("testCookie6", "Secure").secure(true).build();
+            ResponseCookie testCookie7 = ResponseCookie.from("testCookie7", "HTTPOnlySecure").secure(true).httpOnly(true).build();
+            ResponseCookie testCookie8 = ResponseCookie.from("testCookie8", "SameSiteSecure").secure(true).sameSite("Strict").build();
+            ResponseCookie testCookie9 = ResponseCookie.from("testCookie9", "SecureSameSiteHttpOny").secure(true).sameSite("Strict").httpOnly(true).build();
 
             HttpHeaders headers = new HttpHeaders();
             headers.add(HttpHeaders.SET_COOKIE, cookie.toString());
