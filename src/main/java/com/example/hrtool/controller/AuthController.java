@@ -109,8 +109,14 @@ public class AuthController {
         System.out.println("refresh called in authController");
 
         Cookie[] cookies = request.getCookies();
-
-        System.out.println("cookies: " + cookies);
+        if (cookies != null) {
+            System.out.println("Cookies: ");
+            for (Cookie cookie : cookies) {
+                System.out.println("Name: " + cookie.getName() + ", Wert: " + cookie.getValue());
+            }
+        } else {
+            System.out.println("Keine Cookies vorhanden.");
+        }
 
         if(cookies == null){
             return new BaseResponse<>(false, "no refreshToken", null);
