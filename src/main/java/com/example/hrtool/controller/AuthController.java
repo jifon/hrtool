@@ -84,7 +84,7 @@ public class AuthController {
             ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/auth/Refresh").build();
             ResponseCookie testCookie4 = ResponseCookie.from("testCookie4", "HTTPOnly").httpOnly(true).build();
             ResponseCookie testCookie5 = ResponseCookie.from("testCookie5", "SameSite").sameSite("Strict").build();
-            ResponseCookie testCookie6 = ResponseCookie.from("testCookie5", "Secure").secure(false).build();
+            ResponseCookie testCookie6 = ResponseCookie.from("testCookie5", "Secure").secure(true).build();
 
             HttpHeaders headers = new HttpHeaders();
             headers.add(HttpHeaders.SET_COOKIE, cookie.toString());
