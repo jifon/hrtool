@@ -22,7 +22,7 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class JwtService {
 
-    @Value("${hrtool.secret-key}")
+    @Value("${hrtool.secretkey}")
     private String SECRET_KEY;
 
     @Value("${hrtool.refreshToken.maxAge}")

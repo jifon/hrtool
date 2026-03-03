@@ -79,7 +79,23 @@ public class AuthController {
                     .sameSite("Strict")
                     .build();
 
-            return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(externalAuthResponse);
+            ResponseCookie testCookie = ResponseCookie.from("testCookie", "testValue123").build();
+            ResponseCookie testCookie2 = ResponseCookie.from("testCookie2", "CookieWithPathAuth").path("/auth").build();
+            ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/auth/Refresh").build();
+            ResponseCookie testCookie4 = ResponseCookie.from("testCookie4", "HTTPOnly").httpOnly(true).build();
+            ResponseCookie testCookie5 = ResponseCookie.from("testCookie4", "SameSite").sameSite("Strict").build();
+            ResponseCookie testCookie6 = ResponseCookie.from("testCookie4", "HTTPOnly").secure(false).build();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(HttpHeaders.SET_COOKIE, cookie.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie2.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie3.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie4.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie5.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie6.toString());
+
+            return ResponseEntity.ok().headers(headers).body(externalAuthResponse);
         }catch (Exception e){
             e.printStackTrace();
             ExternalAuthResponse res = new ExternalAuthResponse("", "", "");
