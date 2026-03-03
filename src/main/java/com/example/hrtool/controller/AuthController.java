@@ -72,19 +72,22 @@ public class AuthController {
 
             ResponseCookie cookie = ResponseCookie
                     .from("refreshToken", authresponse.getRefreshToken())
-                    .path("/auth/refresh")
+                    .path("/hr/auth")
                     .maxAge(maxAge)
                     .httpOnly(true)
-                    .secure(false) //should be true when deploying
+                    .secure(true) //should be true when deploying
                     .sameSite("Strict")
                     .build();
 
             ResponseCookie testCookie = ResponseCookie.from("testCookie", "testValue123").build();
             ResponseCookie testCookie2 = ResponseCookie.from("testCookie2", "CookieWithPathAuth").path("/hr/auth").build();
-            ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/hr/auth/Refresh").build();
+            ResponseCookie testCookie3 = ResponseCookie.from("testCookie3", "CookieWithPathAuthRefresh").path("/hr/auth/refresh").build();
             ResponseCookie testCookie4 = ResponseCookie.from("testCookie4", "HTTPOnly").httpOnly(true).build();
             ResponseCookie testCookie5 = ResponseCookie.from("testCookie5", "SameSite").sameSite("Strict").build();
             ResponseCookie testCookie6 = ResponseCookie.from("testCookie5", "Secure").secure(true).build();
+            ResponseCookie testCookie7 = ResponseCookie.from("testCookie6", "HTTPOnlySecure").secure(true).httpOnly(true).build();
+            ResponseCookie testCookie8 = ResponseCookie.from("testCookie7", "SameSiteSecure").secure(true).sameSite("Strict").build();
+            ResponseCookie testCookie9 = ResponseCookie.from("testCookie8", "SecureSameSiteHttpOny").secure(true).sameSite("Strict").httpOnly(true).build();
 
             HttpHeaders headers = new HttpHeaders();
             headers.add(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -94,6 +97,9 @@ public class AuthController {
             headers.add(HttpHeaders.SET_COOKIE, testCookie4.toString());
             headers.add(HttpHeaders.SET_COOKIE, testCookie5.toString());
             headers.add(HttpHeaders.SET_COOKIE, testCookie6.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie7.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie8.toString());
+            headers.add(HttpHeaders.SET_COOKIE, testCookie9.toString());
 
             return ResponseEntity.ok().headers(headers).body(externalAuthResponse);
         }catch (Exception e){
