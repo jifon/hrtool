@@ -16,9 +16,6 @@ public class CorsConfig {
     @Bean
     public WebMvcConfigurer corsConfigurer() {
 
-    System.out.println("cidenIp: " + cidengIp);
-
-    System.out.println("corsConfigurer called");
 
         return new WebMvcConfigurer() {
             @Override

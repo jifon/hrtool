@@ -24,7 +24,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        System.out.println("SecurityFilterChain");
+//        System.out.println("SecurityFilterChain");
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)

@@ -5,6 +5,7 @@ import com.example.hrtool.model.OutboxEvent;
 import com.example.hrtool.repository.OutboxEventRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -24,14 +25,11 @@ public class OutboxPoller {
     //checkt alle 15 Sekunden, ob neue Events vorhanden sind.
     @Scheduled(fixedDelay=15000)
     void checkForNewEvent(){
-        System.out.println("Checking for new event");
 
         List<OutboxEvent> events = repository.findAll();
         if(events.isEmpty()){
-            System.out.println("no new Events");
             return;
         }
-        System.out.println(events.size() + " new events");
         //Sicher gehen, dass die ersten Events auch als erstes abgearbeitet werden
         events.sort(Comparator.comparing(OutboxEvent::getTimestamp));
         for(OutboxEvent event : events){
@@ -55,7 +53,6 @@ public class OutboxPoller {
                 rabbitMQClient.publishChangePassword(event.getPayload());
                 break;
             default:
-                System.out.println("OutboxPoller - Unknown event type");
                 return false;
         }
         return true;

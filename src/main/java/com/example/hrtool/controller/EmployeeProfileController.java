@@ -44,7 +44,7 @@ public class EmployeeProfileController {
 //        return ResponseEntity.ok().build();
 //    }
 
-    @GetMapping("/processed")
+    @GetMapping("/processed") //like story of current users opened profiles
     public ResponseEntity<List<SimpleEmployeeDto>> getProcessedForCurrentUser() {
         return ResponseEntity.ok(service.getProcessedEmployeesOfCurrentUser());
     }

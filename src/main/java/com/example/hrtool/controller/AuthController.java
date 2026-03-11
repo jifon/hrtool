@@ -31,7 +31,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<ExternalAuthResponse> register(@RequestBody RegisterRequest request) {
 
-        System.out.println("auth/register called");
+//        System.out.println("auth/register called");
 
         try{
             InternalAuthResponse authresponse = authService.register(request);
@@ -61,7 +61,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ExternalAuthResponse> login(@RequestBody AuthRequest request) {
 
-        System.out.println("auth/login called");
+//        System.out.println("auth/login called");
         try{
             InternalAuthResponse authresponse = authService.login(request);
 
@@ -112,16 +112,16 @@ public class AuthController {
     @GetMapping("/refresh")
     public BaseResponse<String> refresh(HttpServletRequest request) {
 
-        System.out.println("refresh called in authController");
+//        System.out.println("refresh called in authController");
 
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
-            System.out.println("Cookies: ");
+//            System.out.println("Cookies: ");
             for (Cookie cookie : cookies) {
-                System.out.println("Name: " + cookie.getName() + ", Wert: " + cookie.getValue());
+//                System.out.println("Name: " + cookie.getName() + ", Wert: " + cookie.getValue());
             }
         } else {
-            System.out.println("Keine Cookies vorhanden.");
+//            System.out.println("Keine Cookies vorhanden.");
         }
 
         if(cookies == null){
@@ -129,10 +129,10 @@ public class AuthController {
         }
         Cookie refreshToken = Arrays.stream(cookies).filter(cookie -> cookie.getName().equals("refreshToken")).findFirst().orElse(null);
         if(refreshToken == null || refreshToken.getValue() == null){
-            System.out.println(cookies);
+//            System.out.println(cookies);
             return new BaseResponse<>(false, "no refreshToken", null);
         }else{
-            System.out.println("refreshToken war nicht null, jetzt wird ein neues AccessToken generiert");
+//            System.out.println("refreshToken war nicht null, jetzt wird ein neues AccessToken generiert");
         }
         return new BaseResponse<>(true, "new AccessToken", authService.refresh(refreshToken.getValue()));
     }

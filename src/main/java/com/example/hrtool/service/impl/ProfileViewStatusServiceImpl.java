@@ -33,9 +33,9 @@ public class ProfileViewStatusServiceImpl implements ProfileViewStatusService {
     private Long getCurrentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println("Principal: " + auth.getPrincipal());
-        System.out.println("Name: " + auth.getName());
-        System.out.println("Authorities: " + auth.getAuthorities());
+//        System.out.println("Principal: " + auth.getPrincipal());
+//        System.out.println("Name: " + auth.getName());
+//        System.out.println("Authorities: " + auth.getAuthorities());
 
         SystemUser user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Authenticated user not found"));

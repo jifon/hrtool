@@ -7,6 +7,6 @@ public class PasswordHashGenerator {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         String rawPassword = "user123";
         String hashedPassword = encoder.encode(rawPassword);
-        System.out.println(hashedPassword);
+//        System.out.println(hashedPassword);
     }
 }
