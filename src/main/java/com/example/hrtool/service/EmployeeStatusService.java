@@ -1,6 +1,7 @@
 package com.example.hrtool.service;
 
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
+import com.example.hrtool.dto.SidebarSimpleEmployeeDto;
 import com.example.hrtool.model.EmployeeProfile;
 
 import java.util.List;
@@ -13,6 +14,8 @@ public interface EmployeeStatusService {
     List<EmployeeBlockStatusDto> getFilteredStatus(Boolean personalData, Boolean companyData,
                                                    Boolean qualificationData, Boolean financeData,
                                                    Boolean inventoryData, Boolean accessData, Boolean sapNumber);
+
+    List<SidebarSimpleEmployeeDto> getLastProcessedForMyRole();
 
     List<EmployeeBlockStatusDto> getStatusByRole(String role);
 

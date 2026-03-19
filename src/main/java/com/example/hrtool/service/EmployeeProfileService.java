@@ -10,15 +10,6 @@ public interface EmployeeProfileService {
     // Метод: пользователь начинает обрабатывать сотрудника
     void startProcessing(Long employeeId);
 
-//    // Метод: пользователь останавливает (abbrechen) обработку
-//    void abortProcessing(Long employeeId);
-
-    // Получить всех сотрудников, обработанных данным пользователем
-    List<SimpleEmployeeDto> getProcessedEmployeesOfCurrentUser();
-
-//    // Получить всех сотрудников, которых пользователь прервал
-//    List<SimpleEmployeeDto> getAbortedByCurrentUser();
-
     List<SimpleEmployeeDto> getAllAbortedProfiles();
 
     List<EmployeeProfileDto> getAll();
@@ -28,11 +19,6 @@ public interface EmployeeProfileService {
     void delete(Long id);
     List<EmployeeProfileDto> filter(String status, String role, String name);
 
-    List<SimpleEmployeeDto> getAllProcessedProfiles();
-
-    Long createEmptyProfile();
-
     Long createWithNameAndSurname(String firstName, String lastName);
 
-    //   EmployeeProfileDto getPersonalDataById(Long id);
 }

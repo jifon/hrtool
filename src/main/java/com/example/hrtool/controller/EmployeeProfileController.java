@@ -17,10 +17,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class EmployeeProfileController {
 
-//    @PostMapping("/create-empty")
-//    public ResponseEntity<Long> createEmptyProfile() {
-//        return ResponseEntity.ok(service.createEmptyProfile());
-//    }
+    private final EmployeeProfileService service;
 
     @PostMapping("/create-with-name")
     public BaseResponse<Long> createWithName(@RequestBody Map<String, String> payload) {
@@ -30,42 +27,16 @@ public class EmployeeProfileController {
         return new BaseResponse<>(true, "Created", newId);
     }
 
-
-
     @PostMapping("/{employeeId}/start/")
     public ResponseEntity<Void> startProcessing(@PathVariable Long employeeId) {
         service.startProcessing(employeeId);
         return ResponseEntity.ok().build();
     }
 
-//    @PostMapping("/{employeeId}/abort/")
-//    public ResponseEntity<Void> abortProcessing(@PathVariable Long employeeId) {
-//        service.abortProcessing(employeeId);
-//        return ResponseEntity.ok().build();
-//    }
-
-    @GetMapping("/processed") //like story of current users opened profiles
-    public ResponseEntity<List<SimpleEmployeeDto>> getProcessedForCurrentUser() {
-        return ResponseEntity.ok(service.getProcessedEmployeesOfCurrentUser());
-    }
-
-    @GetMapping("/processed/all")
-    public ResponseEntity<List<SimpleEmployeeDto>> getAllProcessedProfiles() {
-        return ResponseEntity.ok(service.getAllProcessedProfiles());
-    }
-
-//    @GetMapping("/aborted")
-//    public ResponseEntity<List<SimpleEmployeeDto>> getAbortedForCurrentUser() {
-//        return ResponseEntity.ok(service.getAbortedByCurrentUser());
-//    }
-
     @GetMapping("/aborted/all")
     public ResponseEntity<List<SimpleEmployeeDto>> getAllAbortedProfiles() {
         return ResponseEntity.ok(service.getAllAbortedProfiles());
     }
-
-
-    private final EmployeeProfileService service;
 
     @GetMapping
     public BaseResponse<List<EmployeeProfileDto>> getAll() {
@@ -82,10 +53,6 @@ public class EmployeeProfileController {
 
         return new BaseResponse<>(true, "OK", service.getById(id, role));
     }
-//    @GetMapping("personal/{id}")
-//    public BaseResponse<EmployeeProfileDto> getPersonalData(@PathVariable Long id) {
-//        return new BaseResponse<>(true, "OK", service.getPersonalDataById(id));
-//    }
 
     @PostMapping
     public BaseResponse<EmployeeProfileDto> create(@RequestBody EmployeeProfileDto dto) {

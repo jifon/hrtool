@@ -13,7 +13,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -22,24 +25,10 @@ import java.util.stream.Collectors;
 public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
     private final EmployeeProfileRepository repository;
-    private final DepartmentRepository departmentRepository;
-    private final LocationRepository locationRepository;
-    private final PositionRepository positionRepository;
-    private final CertificationRepository certificationRepository;
     private final EmployeePatchHelper employeePatchHelper;
     private final SystemUserRepository userRepo;
-    private final StatusOptionRepository statusOptionRepository;
-    private final SubStatusOptionRepository subStatusOptionRepository;
+    private final UserProcessedEmployeeRepository userProcessedEmployeeRepo;
 
-
-    @Override
-    public Long createEmptyProfile() {
-        EmployeeProfile profile = new EmployeeProfile();
-        profile.setCreatedBy(userRepo.findById(getCurrentUserId())
-                .orElseThrow(() -> new RuntimeException("Creator not found")));
-
-        return repository.save(profile).getId();
-    }
 
 
     @Override
@@ -62,48 +51,41 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
 
 
-    // Метод: пользователь начинает обрабатывать сотрудника
     @Override
     public void startProcessing(Long employeeId) {
 
         Long userId = getCurrentUserId();
+
         EmployeeProfile employee = repository.findById(employeeId)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
 
         SystemUser user = userRepo.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        user.getProcessedEmployees().add(employee);
-        userRepo.save(user);
-    }
+        Optional<UserProcessedEmployee> existing =
+                userProcessedEmployeeRepo.findByUserIdAndEmployeeId(userId, employeeId);
 
-//    // Метод: пользователь останавливает (abbrechen) обработку
-//    @Override
-//    public void abortProcessing(Long employeeId) {
-//
-//        Long userId = getCurrentUserId();
-//        EmployeeProfile employee = repository.findById(employeeId)
-//                .orElseThrow(() -> new RuntimeException("Employee not found"));
-//
-//        SystemUser user = userRepo.findById(userId)
-//                .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//        employee.setAbortedBy(user);
-//        employee.setProcessingAborted(true);
-//        repository.save(employee);
-//
-//        if (!user.getProcessedEmployees().contains(employee)) {
-//            user.getProcessedEmployees().add(employee);
-//            userRepo.save(user);
-//        }
-//    }
+        if (existing.isPresent()) {
+            // time update for existing relation
+            UserProcessedEmployee relation = existing.get();
+            relation.setProcessedAt(LocalDateTime.now());
+            userProcessedEmployeeRepo.save(relation);
+        } else {
+            // create new relation
+            UserProcessedEmployee relation = new UserProcessedEmployee();
+            relation.setUser(user);
+            relation.setEmployee(employee);
+            relation.setProcessedAt(LocalDateTime.now());
+
+            userProcessedEmployeeRepo.save(relation);
+        }
+    }
+    
+
+
 
     private Long getCurrentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        System.out.println("Principal: " + auth.getPrincipal());
-//        System.out.println("Name: " + auth.getName());
-//        System.out.println("Authorities: " + auth.getAuthorities());
 
         SystemUser user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
@@ -111,31 +93,8 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     }
 
 
-    // Получить всех сотрудников, обработанных данным пользователем
-    @Override
-    public List<SimpleEmployeeDto> getProcessedEmployeesOfCurrentUser( ) {
-        Long userId = getCurrentUserId();
-        SystemUser user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        return user.getProcessedEmployees().stream()
-                .filter(emp -> !emp.isProcessingAborted())
-                .map(this::toSimpleDto)
-                .collect(Collectors.toList());
-    }
 
 
-//    // Получить всех сотрудников, которых пользователь прервал
-//    @Override
-//    public List<SimpleEmployeeDto> getAbortedByCurrentUser( ) {
-//        Long userId = getCurrentUserId();
-//        SystemUser user = userRepo.findById(userId)
-//                .orElseThrow(() -> new RuntimeException("User not found"));
-//
-//        return repository.findByAbortedBy(user).stream()
-//                .map(this::toSimpleDto)
-//                .collect(Collectors.toList());
-//    }
 
     @Override
     public List<SimpleEmployeeDto> getAllAbortedProfiles() {
@@ -144,18 +103,6 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<SimpleEmployeeDto> getAllProcessedProfiles() {
-        List<SystemUser> allUsers = userRepo.findAll();
-
-        // Собираем всех сотрудников из processedEmployees всех пользователей
-        return allUsers.stream()
-                .flatMap(user -> user.getProcessedEmployees().stream())
-                .filter(emp -> !emp.isProcessingAborted())
-                .distinct() // исключаем дубликаты
-                .map(this::toSimpleDto)
-                .collect(Collectors.toList());
-    }
 
     private SimpleEmployeeDto toSimpleDto(EmployeeProfile emp) {
         SimpleEmployeeDto dto = new SimpleEmployeeDto();
@@ -207,11 +154,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     }
 
 
-//    надо короче сделать так чтобы по айди модно было получить personal data
-//    @Override
-    //   public EmployeeProfileDto getPersonalDataById(Long id) {
-    //       return repository.findById(id).ifPresent(this::toDto);
-    //  }
+
 
     @Override
     public EmployeeProfileDto create(EmployeeProfileDto dto) {

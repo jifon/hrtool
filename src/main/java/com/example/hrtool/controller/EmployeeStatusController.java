@@ -1,6 +1,7 @@
 package com.example.hrtool.controller;
 
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
+import com.example.hrtool.dto.SidebarSimpleEmployeeDto;
 import com.example.hrtool.model.SystemUser;
 import com.example.hrtool.model.enums.AbortState;
 import com.example.hrtool.service.EmployeeStatusService;
@@ -118,19 +119,6 @@ public class EmployeeStatusController {
                 financeData, inventoryData, accessData, sapNumber);
     }
 
-//    @PostMapping("/{id}/advance")
-//    public ResponseEntity<?> advanceManual(@PathVariable Long id, Authentication auth) {
-//        String role = auth.getAuthorities().stream()
-//                .map(GrantedAuthority::getAuthority)
-//                .map(r -> r.replace("ROLE_", ""))
-//                .findFirst().orElse(null);
-//        try {
-//            service.handleManualAdvance(id, role);
-//            return ResponseEntity.ok().build();
-//        } catch (IllegalStateException e) {
-//            return ResponseEntity.badRequest().body(e.getMessage());
-//        }
-//    }
 
     @PostMapping("/process/{id}/next")
     public void nextStep(@PathVariable Long id, Authentication auth) {
@@ -145,12 +133,10 @@ public class EmployeeStatusController {
         nextProcessStepUseCase.proceed(id, role);
     }
 
-
-
-
-
-
-
+    @GetMapping("/last-processed")
+    public List<SidebarSimpleEmployeeDto> getLastProcessedForMyRole() {
+        return service.getLastProcessedForMyRole();
+    }
 
 
 }

@@ -32,16 +32,9 @@ public class SystemUser {
 
     private boolean active;
 
-    @ManyToMany
-    @JoinTable(
-            name = "user_processed_employees",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "employee_id")
-    )
-    @JsonIgnore
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private Set<EmployeeProfile> processedEmployees = new HashSet<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private Set<UserProcessedEmployee> processedEmployees = new HashSet<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RefreshToken> refreshTokenList;
