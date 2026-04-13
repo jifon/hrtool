@@ -61,14 +61,13 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         ContractInfo existing = repository.findByEmployeeId(employeeId).orElse(null);
 
         if (existing == null) {
-            // создаём новый контракт
             ContractInfo newContract = toEntity(dto);
             newContract.setEmployee(employeeRepository.findById(employeeId)
                     .orElseThrow(() -> new EntityNotFoundException("Employee not found")));
             return toDto(repository.save(newContract));
         }
 
-        // ✅ Vertragstyp (null = очистить)
+        // Vertragstyp (null = очистить)
         if (dto.getContractTypeId() == null) {
             existing.setContractType(null);
         } else {
@@ -78,7 +77,7 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             );
         }
 
-        // ✅ Vertragsart (null = очистить)
+        //  Vertragsart (null = очистить)
         if (dto.getPaymentTypeId() == null) {
             existing.setPaymentType(null);
         } else {
@@ -88,7 +87,7 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             );
         }
 
-        // ✅ Probezeit (null = очистить)
+        //  Probezeit (null = очистить)
         if (dto.getProbationId() == null) {
             existing.setProbation(null);
         } else {
@@ -98,7 +97,7 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             );
         }
 
-        // ✅ WorkDays (null = очистить)
+        //  WorkDays (null = очистить)
         if (dto.getWorkingDaysPerWeekId() == null) {
             existing.setWorkingDaysPerWeek(null);
         } else {

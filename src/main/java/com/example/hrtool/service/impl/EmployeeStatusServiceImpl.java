@@ -215,19 +215,56 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     }
 
     private boolean isFinanceDataFilled(ContractInfo contract) {
-        boolean filledAfter = contract.getFixedSalaryAfterProbation() != null &&
-                contract.getVariableSalaryAfterProbation() != null &&
-                contract.getBonusAfterProbation() != null;
 
-        boolean filledDuring = contract.getFixedSalaryDuringProbation() != null &&
-                contract.getVariableSalaryDuringProbation() != null &&
-                contract.getBonusDuringProbation() != null;
+        if (contract == null) return false;
 
-        return contract.getContractType() != null &&
-                contract.getPaymentType() != null &&
-                contract.getWorkingDaysPerWeek() != null &&
-                contract.getWorkingHoursPerWeek() != null &&
-                (filledAfter || filledDuring);
+        if (contract.getContractType() == null ||
+                contract.getPaymentType() == null ||
+                contract.getWorkingDaysPerWeek() == null ||
+                contract.getWorkingHoursPerWeek() == null) {
+            return false;
+        }
+
+
+        String paymentType = contract.getPaymentType().getValue().toLowerCase();
+        String probation = contract.getProbation() != null
+                ? contract.getProbation().getValue().toLowerCase()
+                : "";
+
+
+        boolean hasVariable = paymentType.contains("variable");
+        boolean hasBonus = paymentType.contains("prämie") || paymentType.contains("praemie");
+        boolean hasProbation = probation.equals("ja");
+
+        // --- DURING ---
+        if (contract.getFixedSalaryDuringProbation() == null) return false;
+
+        if (hasVariable && contract.getVariableSalaryDuringProbation() == null) return false;
+        if (hasBonus && contract.getBonusDuringProbation() == null) return false;
+
+        // --- AFTER (if Probezeit) ---
+        if (hasProbation) {
+            if (contract.getFixedSalaryAfterProbation() == null) return false;
+
+            if (hasVariable && contract.getVariableSalaryAfterProbation() == null) return false;
+            if (hasBonus && contract.getBonusAfterProbation() == null) return false;
+        }
+
+        return true;
+
+//        boolean filledAfter = contract.getFixedSalaryAfterProbation() != null &&
+//                contract.getVariableSalaryAfterProbation() != null &&
+//                contract.getBonusAfterProbation() != null;
+//
+//        boolean filledDuring = contract.getFixedSalaryDuringProbation() != null &&
+//                contract.getVariableSalaryDuringProbation() != null &&
+//                contract.getBonusDuringProbation() != null;
+//
+//        return contract.getContractType() != null &&
+//                contract.getPaymentType() != null &&
+//                contract.getWorkingDaysPerWeek() != null &&
+//                contract.getWorkingHoursPerWeek() != null &&
+//                (filledAfter || filledDuring);
 
     }
 
