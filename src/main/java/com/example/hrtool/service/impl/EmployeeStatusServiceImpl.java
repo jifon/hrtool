@@ -64,7 +64,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
         ProcessStep role = mapRoleToProcessStep(user.getRole());
 
-
+        // last 10
         List<UserProcessedEmployee> relations =
                 userProcessedEmployeeRepo.findTopProcessedByUserAndRole(
                         userId,
@@ -72,11 +72,41 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                         PageRequest.of(0, 10)
                 );
 
-        return relations.stream()
+        List<EmployeeProfile> lastProcessed = relations.stream()
                 .map(UserProcessedEmployee::getEmployee)
                 .filter(emp -> emp.getActiveProcessSteps().contains(role))
+                .filter(emp -> !emp.isProcessingAborted())
+                .toList();
+
+        Set<Long> usedIds = lastProcessed.stream()
+                .map(EmployeeProfile::getId)
+                .collect(Collectors.toSet());
+
+        // if 10 last processed exist - return them, если 10 последних достаточно - возвращаем их
+        if (lastProcessed.size() >= 10) {
+            return lastProcessed.stream()
+                    .map(this::toSimpleDtoWithStatus)
+                    .toList();
+        }
+
+        // additionally, get more employees for this role, excluding already used ones, if last processed less than 10
+        int remaining = 10 - lastProcessed.size();
+
+        List<EmployeeProfile> additional = profileRepository.findAllByProcessingAbortedFalse().stream()
+                .filter(emp -> emp.getActiveProcessSteps().contains(role))
+                .filter(emp -> !usedIds.contains(emp.getId()))
+                .limit(remaining)
+                .toList();
+
+        // than combine last processed and additionally fetched, to have up to 10 employees for this role
+        List<EmployeeProfile> result = new ArrayList<>();
+        result.addAll(lastProcessed);
+        result.addAll(additional);
+
+        // map to dto and return
+        return result.stream()
                 .map(this::toSimpleDtoWithStatus)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private ProcessStep mapRoleToProcessStep(SystemUser.Role role) {
