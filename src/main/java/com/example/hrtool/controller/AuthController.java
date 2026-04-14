@@ -28,6 +28,9 @@ public class AuthController {
     @Value("${hrtool.refreshToken.maxAge}")
     private int maxAge;
 
+    @Value("${hrtool.refreshToken.path}")
+    private String refreshTokenPath;
+
     @PostMapping("/register")
     public ResponseEntity<ExternalAuthResponse> register(@RequestBody RegisterRequest request) {
 
@@ -43,7 +46,7 @@ public class AuthController {
 
             ResponseCookie cookie = ResponseCookie
                     .from("refreshToken", authresponse.getRefreshToken())
-                    .path("/auth/refresh")
+                    .path(refreshTokenPath)
                     .maxAge(maxAge)
                     .httpOnly(true)
                     .secure(true)
@@ -72,7 +75,7 @@ public class AuthController {
 
             ResponseCookie cookie = ResponseCookie
                     .from("refreshToken", authresponse.getRefreshToken())
-                    .path("/hr/auth")
+                    .path(refreshTokenPath)
                     .maxAge(maxAge)
                     .httpOnly(true)
                     .secure(true) //should be true when deploying
