@@ -64,7 +64,7 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
         ProcessStep role = mapRoleToProcessStep(user.getRole());
 
-
+        // last 10
         List<UserProcessedEmployee> relations =
                 userProcessedEmployeeRepo.findTopProcessedByUserAndRole(
                         userId,
@@ -72,11 +72,41 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                         PageRequest.of(0, 10)
                 );
 
-        return relations.stream()
+        List<EmployeeProfile> lastProcessed = relations.stream()
                 .map(UserProcessedEmployee::getEmployee)
                 .filter(emp -> emp.getActiveProcessSteps().contains(role))
+                .filter(emp -> !emp.isProcessingAborted())
+                .toList();
+
+        Set<Long> usedIds = lastProcessed.stream()
+                .map(EmployeeProfile::getId)
+                .collect(Collectors.toSet());
+
+        // if 10 last processed exist - return them, если 10 последних достаточно - возвращаем их
+        if (lastProcessed.size() >= 10) {
+            return lastProcessed.stream()
+                    .map(this::toSimpleDtoWithStatus)
+                    .toList();
+        }
+
+        // additionally, get more employees for this role, excluding already used ones, if last processed less than 10
+        int remaining = 10 - lastProcessed.size();
+
+        List<EmployeeProfile> additional = profileRepository.findAllByProcessingAbortedFalse().stream()
+                .filter(emp -> emp.getActiveProcessSteps().contains(role))
+                .filter(emp -> !usedIds.contains(emp.getId()))
+                .limit(remaining)
+                .toList();
+
+        // than combine last processed and additionally fetched, to have up to 10 employees for this role
+        List<EmployeeProfile> result = new ArrayList<>();
+        result.addAll(lastProcessed);
+        result.addAll(additional);
+
+        // map to dto and return
+        return result.stream()
                 .map(this::toSimpleDtoWithStatus)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private ProcessStep mapRoleToProcessStep(SystemUser.Role role) {
@@ -215,19 +245,56 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     }
 
     private boolean isFinanceDataFilled(ContractInfo contract) {
-        boolean filledAfter = contract.getFixedSalaryAfterProbation() != null &&
-                contract.getVariableSalaryAfterProbation() != null &&
-                contract.getBonusAfterProbation() != null;
 
-        boolean filledDuring = contract.getFixedSalaryDuringProbation() != null &&
-                contract.getVariableSalaryDuringProbation() != null &&
-                contract.getBonusDuringProbation() != null;
+        if (contract == null) return false;
 
-        return contract.getContractType() != null &&
-                contract.getPaymentType() != null &&
-                contract.getWorkingDaysPerWeek() != null &&
-                contract.getWorkingHoursPerWeek() != null &&
-                (filledAfter || filledDuring);
+        if (contract.getContractType() == null ||
+                contract.getPaymentType() == null ||
+                contract.getWorkingDaysPerWeek() == null ||
+                contract.getWorkingHoursPerWeek() == null) {
+            return false;
+        }
+
+
+        String paymentType = contract.getPaymentType().getValue().toLowerCase();
+        String probation = contract.getProbation() != null
+                ? contract.getProbation().getValue().toLowerCase()
+                : "";
+
+
+        boolean hasVariable = paymentType.contains("variable");
+        boolean hasBonus = paymentType.contains("prämie") || paymentType.contains("praemie");
+        boolean hasProbation = probation.equals("ja");
+
+        // --- DURING ---
+        if (contract.getFixedSalaryDuringProbation() == null) return false;
+
+        if (hasVariable && contract.getVariableSalaryDuringProbation() == null) return false;
+        if (hasBonus && contract.getBonusDuringProbation() == null) return false;
+
+        // --- AFTER (if Probezeit) ---
+        if (hasProbation) {
+            if (contract.getFixedSalaryAfterProbation() == null) return false;
+
+            if (hasVariable && contract.getVariableSalaryAfterProbation() == null) return false;
+            if (hasBonus && contract.getBonusAfterProbation() == null) return false;
+        }
+
+        return true;
+
+//        boolean filledAfter = contract.getFixedSalaryAfterProbation() != null &&
+//                contract.getVariableSalaryAfterProbation() != null &&
+//                contract.getBonusAfterProbation() != null;
+//
+//        boolean filledDuring = contract.getFixedSalaryDuringProbation() != null &&
+//                contract.getVariableSalaryDuringProbation() != null &&
+//                contract.getBonusDuringProbation() != null;
+//
+//        return contract.getContractType() != null &&
+//                contract.getPaymentType() != null &&
+//                contract.getWorkingDaysPerWeek() != null &&
+//                contract.getWorkingHoursPerWeek() != null &&
+//                (filledAfter || filledDuring);
 
     }
 
