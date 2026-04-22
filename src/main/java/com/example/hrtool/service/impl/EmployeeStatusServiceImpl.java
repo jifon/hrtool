@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -64,47 +65,49 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
         ProcessStep role = mapRoleToProcessStep(user.getRole());
 
-        // last 10
-        List<UserProcessedEmployee> relations =
-                userProcessedEmployeeRepo.findTopProcessedByUserAndRole(
-                        userId,
-                        role,
-                        PageRequest.of(0, 10)
-                );
-
-        List<EmployeeProfile> lastProcessed = relations.stream()
-                .map(UserProcessedEmployee::getEmployee)
+        // 1. ВСЕ сотрудники моей роли (не aborted)
+        List<EmployeeProfile> all = profileRepository.findAllByProcessingAbortedFalse().stream()
                 .filter(emp -> emp.getActiveProcessSteps().contains(role))
-                .filter(emp -> !emp.isProcessingAborted())
                 .toList();
 
-        Set<Long> usedIds = lastProcessed.stream()
-                .map(EmployeeProfile::getId)
-                .collect(Collectors.toSet());
+        // 2. Получаем map: employeeId -> processedAt
+        // 2. Получаем ВСЕ обработанные записи пользователя
+        List<UserProcessedEmployee> allProcessed =
+                userProcessedEmployeeRepo.findAllByUserId(userId);
 
-        // if 10 last processed exist - return them, если 10 последних достаточно - возвращаем их
-        if (lastProcessed.size() >= 10) {
-            return lastProcessed.stream()
-                    .map(this::toSimpleDtoWithStatus)
-                    .toList();
-        }
+        Map<Long, LocalDateTime> processedMap = allProcessed.stream()
+                .filter(e -> e.getProcessedAt() != null)
+                .collect(Collectors.toMap(
+                        e -> e.getEmployee().getId(),
+                        UserProcessedEmployee::getProcessedAt,
+                        (oldVal, newVal) -> newVal
+                ));
 
-        // additionally, get more employees for this role, excluding already used ones, if last processed less than 10
-        int remaining = 10 - lastProcessed.size();
+        // 3. Сортировка
+        List<EmployeeProfile> sorted = all.stream()
+                .sorted((a, b) -> {
+                    LocalDateTime aTime = processedMap.get(a.getId());
+                    LocalDateTime bTime = processedMap.get(b.getId());
 
-        List<EmployeeProfile> additional = profileRepository.findAllByProcessingAbortedFalse().stream()
-                .filter(emp -> emp.getActiveProcessSteps().contains(role))
-                .filter(emp -> !usedIds.contains(emp.getId()))
-                .limit(remaining)
+                    // оба есть → сортируем по времени
+                    if (aTime != null && bTime != null) {
+                        return bTime.compareTo(aTime); // DESC
+                    }
+
+                    // только a есть → он выше
+                    if (aTime != null) return -1;
+
+                    // только b есть → он выше
+                    if (bTime != null) return 1;
+
+                    // никто не открывался → равны
+                    return 0;
+                })
+                .limit(10)
                 .toList();
 
-        // than combine last processed and additionally fetched, to have up to 10 employees for this role
-        List<EmployeeProfile> result = new ArrayList<>();
-        result.addAll(lastProcessed);
-        result.addAll(additional);
-
-        // map to dto and return
-        return result.stream()
+        // 4. DTO
+        return sorted.stream()
                 .map(this::toSimpleDtoWithStatus)
                 .toList();
     }
@@ -138,7 +141,11 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     public List<EmployeeBlockStatusDto> getStatusByRole(String role) {
         return profileRepository.findAllByProcessingAbortedFalse().stream()
                 .map(this::buildStatusDto)
-                .filter(dto -> dto.getCurrentStatuses().stream().anyMatch(r -> r.equalsIgnoreCase(role))
+                .filter(dto -> dto.getCurrentStatuses().stream()
+                        .anyMatch(r ->
+                                r.equalsIgnoreCase(role) ||
+                                        (role.equalsIgnoreCase("KL") && r.equalsIgnoreCase("KAUFL"))
+                        )
                 )
                 .collect(Collectors.toList());
     }

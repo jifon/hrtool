@@ -28,33 +28,35 @@ public class AuthController {
     @Value("${hrtool.refreshToken.maxAge}")
     private int maxAge;
 
+    @Value("${hrtool.refreshToken.path}")
+    private String refreshTokenPath;
+
     @PostMapping("/register")
-    public ResponseEntity<ExternalAuthResponse> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<Boolean> register(@RequestBody RegisterRequest request) {
 
 //        System.out.println("auth/register called");
 
         try{
             InternalAuthResponse authresponse = authService.register(request);
 
-            ExternalAuthResponse externalAuthResponse = new ExternalAuthResponse("", "", "");
+            /*ExternalAuthResponse externalAuthResponse = new ExternalAuthResponse("", "", "");
             externalAuthResponse.setFullName(authresponse.getFullName());
             externalAuthResponse.setRole(authresponse.getRole());
             externalAuthResponse.setAccessToken(authresponse.getAccessToken());
 
             ResponseCookie cookie = ResponseCookie
                     .from("refreshToken", authresponse.getRefreshToken())
-                    .path("/auth/refresh")
+                    .path(refreshTokenPath)
                     .maxAge(maxAge)
                     .httpOnly(true)
                     .secure(true)
                     .sameSite("Strict")
-                    .build();
+                    .build();*/
 
-            return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(externalAuthResponse);
+            return ResponseEntity.ok().body(true);
         }catch (Exception e){
             e.printStackTrace();
-            ExternalAuthResponse res = new ExternalAuthResponse("", "", "");
-            return ResponseEntity.badRequest().body(res);
+            return ResponseEntity.badRequest().body(false);
         }
     }
 
@@ -72,7 +74,7 @@ public class AuthController {
 
             ResponseCookie cookie = ResponseCookie
                     .from("refreshToken", authresponse.getRefreshToken())
-                    .path("/hr/auth")
+                    .path(refreshTokenPath)
                     .maxAge(maxAge)
                     .httpOnly(true)
                     .secure(true) //should be true when deploying
