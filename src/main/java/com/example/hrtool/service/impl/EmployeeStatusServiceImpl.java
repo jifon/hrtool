@@ -141,7 +141,11 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     public List<EmployeeBlockStatusDto> getStatusByRole(String role) {
         return profileRepository.findAllByProcessingAbortedFalse().stream()
                 .map(this::buildStatusDto)
-                .filter(dto -> dto.getCurrentStatuses().stream().anyMatch(r -> r.equalsIgnoreCase(role))
+                .filter(dto -> dto.getCurrentStatuses().stream()
+                        .anyMatch(r ->
+                                r.equalsIgnoreCase(role) ||
+                                        (role.equalsIgnoreCase("KL") && r.equalsIgnoreCase("KAUFL"))
+                        )
                 )
                 .collect(Collectors.toList());
     }
