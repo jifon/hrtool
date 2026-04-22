@@ -27,4 +27,6 @@ public interface UserProcessedEmployeeRepository extends JpaRepository<UserProce
             @Param("role") ProcessStep role,
             Pageable pageable
     );
+
+    List<UserProcessedEmployee> findAllByUserId(Long userId);
 }
