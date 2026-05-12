@@ -110,14 +110,15 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         existing.setWorkingHoursPerWeek(dto.getWorkingHoursPerWeek());
         existing.setCompanyCar(dto.getCompanyCar());
 
-        existing.setFixedSalaryDuringProbation(dto.getFixedSalaryDuringProbation());
-        existing.setFixedSalaryAfterProbation(dto.getFixedSalaryAfterProbation());
+        existing.setCompensationLevel(dto.getCompensationLevel());
 
-        existing.setVariableSalaryDuringProbation(dto.getVariableSalaryDuringProbation());
-        existing.setVariableSalaryAfterProbation(dto.getVariableSalaryAfterProbation());
+        existing.setFixedSalaryStage1(dto.getFixedSalaryStage1());
+        existing.setVariableSalaryStage1(dto.getVariableSalaryStage1());
+        existing.setBonusStage1(dto.getBonusStage1());
 
-        existing.setBonusDuringProbation(dto.getBonusDuringProbation());
-        existing.setBonusAfterProbation(dto.getBonusAfterProbation());
+        existing.setFixedSalaryStage2(dto.getFixedSalaryStage2());
+        existing.setVariableSalaryStage2(dto.getVariableSalaryStage2());
+        existing.setBonusStage2(dto.getBonusStage2());
 
         return toDto(repository.save(existing));
     }
@@ -147,12 +148,14 @@ public class ContractInfoServiceImpl implements ContractInfoService {
                 e.getWorkingDaysPerWeek() != null ? e.getWorkingDaysPerWeek().getId() : null
         );
         dto.setCompanyCar(e.getCompanyCar());
-        dto.setFixedSalaryAfterProbation(e.getFixedSalaryAfterProbation());
-        dto.setFixedSalaryDuringProbation(e.getFixedSalaryDuringProbation());
-        dto.setVariableSalaryAfterProbation(e.getVariableSalaryAfterProbation());
-        dto.setVariableSalaryDuringProbation(e.getVariableSalaryDuringProbation());
-        dto.setBonusDuringProbation(e.getBonusDuringProbation());
-        dto.setBonusAfterProbation(e.getBonusAfterProbation());
+
+        dto.setCompensationLevel(e.getCompensationLevel());
+        dto.setFixedSalaryStage1(e.getFixedSalaryStage1());
+        dto.setVariableSalaryStage1(e.getVariableSalaryStage1());
+        dto.setBonusStage1(e.getBonusStage1());
+        dto.setFixedSalaryStage2(e.getFixedSalaryStage2());
+        dto.setVariableSalaryStage2(e.getVariableSalaryStage2());
+        dto.setBonusStage2(e.getBonusStage2());
 
         return dto;
     }
@@ -192,12 +195,14 @@ public class ContractInfoServiceImpl implements ContractInfoService {
             );
         }
         c.setCompanyCar(dto.getCompanyCar());
-        c.setFixedSalaryAfterProbation(dto.getFixedSalaryAfterProbation());
-        c.setFixedSalaryDuringProbation(dto.getFixedSalaryDuringProbation());
-        c.setVariableSalaryAfterProbation(dto.getVariableSalaryAfterProbation());
-        c.setVariableSalaryDuringProbation(dto.getVariableSalaryDuringProbation());
-        c.setBonusDuringProbation(dto.getBonusDuringProbation());
-        c.setBonusAfterProbation(dto.getBonusAfterProbation());
+
+        c.setCompensationLevel(dto.getCompensationLevel());
+        c.setFixedSalaryStage1(dto.getFixedSalaryStage1());
+        c.setVariableSalaryStage1(dto.getVariableSalaryStage1());
+        c.setBonusStage1(dto.getBonusStage1());
+        c.setFixedSalaryStage2(dto.getFixedSalaryStage2());
+        c.setVariableSalaryStage2(dto.getVariableSalaryStage2());
+        c.setBonusStage2(dto.getBonusStage2());
         return c;
     }
 }

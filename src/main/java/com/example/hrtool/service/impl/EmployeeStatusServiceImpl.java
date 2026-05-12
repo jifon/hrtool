@@ -273,36 +273,20 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         boolean hasBonus = paymentType.contains("prämie") || paymentType.contains("praemie");
         boolean hasProbation = probation.equals("ja");
 
-        // --- DURING ---
-        if (contract.getFixedSalaryDuringProbation() == null) return false;
+        // --- Stufe 1 ---
+        if (contract.getFixedSalaryStage1() == null) return false;
+        if (hasVariable && contract.getVariableSalaryStage1() == null) return false;
+        if (hasBonus && contract.getBonusStage1() == null) return false;
 
-        if (hasVariable && contract.getVariableSalaryDuringProbation() == null) return false;
-        if (hasBonus && contract.getBonusDuringProbation() == null) return false;
-
-        // --- AFTER (if Probezeit) ---
-        if (hasProbation) {
-            if (contract.getFixedSalaryAfterProbation() == null) return false;
-
-            if (hasVariable && contract.getVariableSalaryAfterProbation() == null) return false;
-            if (hasBonus && contract.getBonusAfterProbation() == null) return false;
+        // --- Stufe 2 (nur wenn compensationLevel == 2) ---
+        if (contract.getCompensationLevel() != null && contract.getCompensationLevel() == 2) {
+            if (contract.getFixedSalaryStage2() == null) return false;
+            if (hasVariable && contract.getVariableSalaryStage2() == null) return false;
+            if (hasBonus && contract.getBonusStage2() == null) return false;
         }
 
+
         return true;
-
-//        boolean filledAfter = contract.getFixedSalaryAfterProbation() != null &&
-//                contract.getVariableSalaryAfterProbation() != null &&
-//                contract.getBonusAfterProbation() != null;
-//
-//        boolean filledDuring = contract.getFixedSalaryDuringProbation() != null &&
-//                contract.getVariableSalaryDuringProbation() != null &&
-//                contract.getBonusDuringProbation() != null;
-//
-//        return contract.getContractType() != null &&
-//                contract.getPaymentType() != null &&
-//                contract.getWorkingDaysPerWeek() != null &&
-//                contract.getWorkingHoursPerWeek() != null &&
-//                (filledAfter || filledDuring);
-
     }
 
     private boolean isInventorySelected(Inventory inventory) {

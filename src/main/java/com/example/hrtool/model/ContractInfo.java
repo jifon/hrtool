@@ -24,36 +24,31 @@ public class ContractInfo {
     @OneToOne
     private EmployeeProfile employee;
 
-//    @Enumerated(EnumType.STRING)
-//    private Vertragstyp contractType;
     @ManyToOne
     private VertragstypOption contractType;
 
-
-//    @Enumerated(EnumType.STRING)
-//    private Vertragsart paymentType;
     @ManyToOne
     private VertragsartOption paymentType;
 
-//    @Enumerated(EnumType.STRING)
-//    private Probezeit probation;
     @ManyToOne
     private ProbezeitOption probation;
+
     private Integer workingHoursPerWeek;
 
-//    @Enumerated(EnumType.STRING)
-//    private WorkDays workingDaysPerWeek;
     @ManyToOne
     private WorkDaysOption workingDaysPerWeek;
 
     private Boolean companyCar;
 
-    private BigDecimal fixedSalaryDuringProbation;
-    private BigDecimal fixedSalaryAfterProbation;
+    @Column(nullable = true)
+    private Integer compensationLevel; // 1 oder 2
 
-    private BigDecimal variableSalaryDuringProbation;
-    private BigDecimal variableSalaryAfterProbation;
+    private BigDecimal fixedSalaryStage1;
+    private BigDecimal variableSalaryStage1;
+    private BigDecimal bonusStage1;
 
-    private BigDecimal bonusDuringProbation;
-    private BigDecimal bonusAfterProbation;
+    private BigDecimal fixedSalaryStage2;
+    private BigDecimal variableSalaryStage2;
+    private BigDecimal bonusStage2;
+
 }
