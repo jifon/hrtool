@@ -1,5 +1,6 @@
 package com.example.hrtool.service;
 
+import com.example.hrtool.dto.DashboardCountsDto;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
 import com.example.hrtool.dto.SidebarSimpleEmployeeDto;
 import com.example.hrtool.model.EmployeeProfile;
@@ -31,6 +32,8 @@ public interface EmployeeStatusService {
     List<EmployeeBlockStatusDto> getArchived();
 
     EmployeeBlockStatusDto buildStatus(EmployeeProfile profile);
+
+    DashboardCountsDto getDashboardCounts();
 
 
 }
