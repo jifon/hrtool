@@ -22,12 +22,13 @@ public class ContractInfoDto {
 
     private Boolean companyCar;
 
-    private BigDecimal fixedSalaryDuringProbation;
-    private BigDecimal fixedSalaryAfterProbation;
+    private Integer compensationLevel;
 
-    private BigDecimal variableSalaryDuringProbation;
-    private BigDecimal variableSalaryAfterProbation;
+    private BigDecimal fixedSalaryStage1;
+    private BigDecimal variableSalaryStage1;
+    private BigDecimal bonusStage1;
 
-    private BigDecimal bonusDuringProbation;
-    private BigDecimal bonusAfterProbation;
+    private BigDecimal fixedSalaryStage2;
+    private BigDecimal variableSalaryStage2;
+    private BigDecimal bonusStage2;
 }
