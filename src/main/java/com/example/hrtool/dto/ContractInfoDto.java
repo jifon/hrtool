@@ -31,4 +31,6 @@ public class ContractInfoDto {
     private BigDecimal fixedSalaryStage2;
     private BigDecimal variableSalaryStage2;
     private BigDecimal bonusStage2;
+    private boolean contractSent;
+    private boolean contractSigned;
 }

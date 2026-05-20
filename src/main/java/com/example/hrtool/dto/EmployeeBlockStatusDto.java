@@ -44,6 +44,10 @@ public class EmployeeBlockStatusDto {
     private Set<String> abortRequiredRoles;
     private Set<String> abortConfirmedRoles;
 
+    private boolean contractSent;
+    private boolean contractSigned;
+    private boolean canMarkContract;
+
     public boolean isHrAccessFilled() {
         return hrAccessFilled;
     }

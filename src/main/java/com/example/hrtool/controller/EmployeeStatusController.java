@@ -51,6 +51,11 @@ public class EmployeeStatusController {
                     && (dto.getAbortConfirmedRoles() == null
                     || !dto.getAbortConfirmedRoles().contains(roleUpper));
 
+            boolean canMarkContract = roleUpper.equals("HR")
+                    && dto.getCurrentStatuses().contains("DONE")
+                    && !dto.isContractSigned();
+
+            dto.setCanMarkContract(canMarkContract);
             dto.setCanStartAbort(canStart);
             dto.setCanConfirmAbort(canConfirm);
         }

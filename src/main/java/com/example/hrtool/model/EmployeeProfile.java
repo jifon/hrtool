@@ -105,11 +105,6 @@ public class EmployeeProfile {
     @JsonIgnore
     private SystemUser currentlyProcessedBy; // кто сейчас обрабатывает
 
-
-
-
-
-
     @ManyToMany
     @JoinTable(
             name = "employee_certifications",

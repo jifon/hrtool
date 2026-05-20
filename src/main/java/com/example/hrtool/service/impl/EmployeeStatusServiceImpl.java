@@ -186,6 +186,8 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         dto.setCompanyDataFilled(isCompanyDataFilled(profile));
         dto.setQualificationDataFilled(isQualificationDataFilled(profile));
         dto.setFinanceDataFilled(contract != null && isFinanceDataFilled(contract));
+        dto.setContractSent(contract != null && contract.isContractSent());
+        dto.setContractSigned(contract != null && contract.isContractSigned());
 
         dto.setInventoryDataFilled(isInventorySelected(inventory));
         dto.setInventoryNrFilled(isInventoryNrFilled(inventory));

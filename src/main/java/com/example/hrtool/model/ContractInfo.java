@@ -51,4 +51,10 @@ public class ContractInfo {
     private BigDecimal variableSalaryStage2;
     private BigDecimal bonusStage2;
 
+    @Column(nullable = false)
+    private boolean contractSent = false;
+
+    @Column(nullable = false)
+    private boolean contractSigned = false;
+
 }
