@@ -45,6 +45,15 @@ public class ContractInfoController {
         return new BaseResponse<>(true, "Updated", service.updateByEmployeeId(employeeId, dto));
     }
 
+    @PatchMapping("/by-employee/{employeeId}/contract/sent")
+    public BaseResponse<ContractInfoDto> markContractSent(@PathVariable Long employeeId) {
+        return new BaseResponse<>(true, "Updated", service.updateContractStatus(employeeId, true, false));
+    }
+
+    @PatchMapping("/by-employee/{employeeId}/contract/signed")
+    public BaseResponse<ContractInfoDto> markContractSigned(@PathVariable Long employeeId) {
+        return new BaseResponse<>(true, "Updated", service.updateContractStatus(employeeId, false, true));
+    }
 
     @DeleteMapping("/{id}")
     public BaseResponse<String> delete(@PathVariable Long id) {

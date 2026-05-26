@@ -120,9 +120,27 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         existing.setVariableSalaryStage2(dto.getVariableSalaryStage2());
         existing.setBonusStage2(dto.getBonusStage2());
 
+        existing.setContractSent(dto.isContractSent());
+        existing.setContractSigned(dto.isContractSigned());
+
         return toDto(repository.save(existing));
     }
 
+    @Override
+    public ContractInfoDto updateContractStatus(Long employeeId, boolean sent, boolean signed) {
+        ContractInfo existing = repository.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new EntityNotFoundException("ContractInfo not found"));
+
+        if (sent) existing.setContractSent(true);
+        if (signed) {
+            if (!existing.isContractSent()) {
+                throw new IllegalStateException("Contract must be sent before signing.");
+            }
+            existing.setContractSigned(true);
+        }
+
+        return toDto(repository.save(existing));
+    }
 
 
     private ContractInfoDto toDto(ContractInfo e) {
@@ -156,6 +174,8 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         dto.setFixedSalaryStage2(e.getFixedSalaryStage2());
         dto.setVariableSalaryStage2(e.getVariableSalaryStage2());
         dto.setBonusStage2(e.getBonusStage2());
+        dto.setContractSent(e.isContractSent());
+        dto.setContractSigned(e.isContractSigned());
 
         return dto;
     }
@@ -203,6 +223,8 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         c.setFixedSalaryStage2(dto.getFixedSalaryStage2());
         c.setVariableSalaryStage2(dto.getVariableSalaryStage2());
         c.setBonusStage2(dto.getBonusStage2());
+        c.setContractSent(dto.isContractSent());
+        c.setContractSigned(dto.isContractSigned());
         return c;
     }
 }

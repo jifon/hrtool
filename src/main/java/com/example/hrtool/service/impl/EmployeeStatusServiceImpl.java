@@ -1,5 +1,6 @@
 package com.example.hrtool.service.impl;
 
+import com.example.hrtool.dto.DashboardCountsDto;
 import com.example.hrtool.dto.SidebarSimpleEmployeeDto;
 import com.example.hrtool.model.*;
 import com.example.hrtool.model.enums.ProcessStep;
@@ -185,6 +186,8 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
         dto.setCompanyDataFilled(isCompanyDataFilled(profile));
         dto.setQualificationDataFilled(isQualificationDataFilled(profile));
         dto.setFinanceDataFilled(contract != null && isFinanceDataFilled(contract));
+        dto.setContractSent(contract != null && contract.isContractSent());
+        dto.setContractSigned(contract != null && contract.isContractSigned());
 
         dto.setInventoryDataFilled(isInventorySelected(inventory));
         dto.setInventoryNrFilled(isInventoryNrFilled(inventory));
@@ -240,7 +243,8 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     private boolean isPersonalDataFilled(EmployeeProfile profile) {
         return notBlank(profile.getFirstName()) && notBlank(profile.getLastName()) && profile.getGender() != null &&
                 profile.getBirthDate() != null && notBlank(profile.getResidence()) && notBlank(profile.getStreet()) &&
-                notBlank(profile.getHouseNumber()) && notBlank(profile.getPostalCode()) && notBlank(profile.getPhonePrivate());
+                notBlank(profile.getHouseNumber()) && notBlank(profile.getPostalCode()) && notBlank(profile.getPhonePrivate()) &&
+                notBlank(profile.getNationality());
     }
 
     private boolean isCompanyDataFilled(EmployeeProfile profile) {
@@ -344,6 +348,33 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     @Override
     public EmployeeBlockStatusDto buildStatus(EmployeeProfile profile) {
         return buildStatusDto(profile);
+    }
+
+    @Override
+    public DashboardCountsDto getDashboardCounts() {
+        List<EmployeeProfile> allActive =
+                profileRepository.findAllByProcessingAbortedFalse();
+
+        long aborted = allActive.stream()
+                .filter(p -> p.getAbortState() == AbortState.IN_PROGRESS)
+                .count();
+
+        // DONE = gibt's keine aktive Schritte und nicht aborted
+        List<EmployeeBlockStatusDto> allDtos = allActive.stream()
+                .map(this::buildStatusDto)
+                .toList();
+
+        long done = allDtos.stream()
+                .filter(dto -> dto.getCurrentStatuses().contains("DONE"))
+                .count();
+
+        // totalOpen = alles anderes (gibt's Schritte, nicht aborted, nicht done)
+        long totalOpen = allDtos.stream()
+                .filter(dto -> !dto.getCurrentStatuses().contains("DONE")
+                        && dto.getAbortState() != AbortState.IN_PROGRESS)
+                .count();
+
+        return new DashboardCountsDto(totalOpen, aborted, done);
     }
 
     private Long getCurrentUserId() {

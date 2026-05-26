@@ -14,4 +14,5 @@ public interface ContractInfoService {
     ContractInfoDto getByEmployeeId(Long employeeId);
 
     ContractInfoDto updateByEmployeeId(Long employeeId, ContractInfoDto dto);
+    ContractInfoDto updateContractStatus(Long employeeId, boolean sent, boolean signed);
 }

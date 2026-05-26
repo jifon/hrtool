@@ -30,6 +30,7 @@ public class EmployeePatchHelper {
         if (dto.getLastName() != null) entity.setLastName(dto.getLastName());
         if (dto.getGenderId() != null && dto.getGenderId() > 0)
             entity.setGender(genderOptionRepository.findById(dto.getGenderId()).orElse(null));
+        if (dto.getNationality() != null) entity.setNationality(dto.getNationality());
         if (dto.getEmail() != null) entity.setEmail(dto.getEmail());
         if (dto.getBirthDate() != null && !dto.getBirthDate().isBlank()) {
             try {

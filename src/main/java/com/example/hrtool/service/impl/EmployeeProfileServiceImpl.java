@@ -198,6 +198,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         dto.setId(entity.getId());
         dto.setFirstName(entity.getFirstName());
         dto.setLastName(entity.getLastName());
+        dto.setNationality(entity.getNationality());
 
         dto.setGenderId(entity.getGender() != null ? entity.getGender().getId() : null);
         dto.setBirthDate(entity.getBirthDate() != null ? entity.getBirthDate().toString() : null);

@@ -15,6 +15,7 @@ public class EmployeeProfileDto {
     private String lastName;
     private String email;
     private String nameAbbreviation;
+    private String nationality;
 //    private String gender;
     private Long genderId;
     private String birthDate;

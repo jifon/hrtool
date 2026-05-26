@@ -1,5 +1,6 @@
 package com.example.hrtool.controller;
 
+import com.example.hrtool.dto.DashboardCountsDto;
 import com.example.hrtool.dto.EmployeeBlockStatusDto;
 import com.example.hrtool.dto.SidebarSimpleEmployeeDto;
 import com.example.hrtool.model.SystemUser;
@@ -50,6 +51,11 @@ public class EmployeeStatusController {
                     && (dto.getAbortConfirmedRoles() == null
                     || !dto.getAbortConfirmedRoles().contains(roleUpper));
 
+            boolean canMarkContract = roleUpper.equals("HR")
+                    && dto.getCurrentStatuses().contains("DONE")
+                    && !dto.isContractSigned();
+
+            dto.setCanMarkContract(canMarkContract);
             dto.setCanStartAbort(canStart);
             dto.setCanConfirmAbort(canConfirm);
         }
@@ -136,6 +142,12 @@ public class EmployeeStatusController {
     @GetMapping("/last-processed")
     public List<SidebarSimpleEmployeeDto> getLastProcessedForMyRole() {
         return service.getLastProcessedForMyRole();
+    }
+
+    @Operation(summary = "Dashboard block counters")
+    @GetMapping("/counts")
+    public ResponseEntity<DashboardCountsDto> getCounts() {
+        return ResponseEntity.ok(service.getDashboardCounts());
     }
 
 
