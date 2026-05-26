@@ -36,6 +36,8 @@ public class EmployeeProfile {
     private String email;
     private String nameAbbreviation;
 
+    private String nationality;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AbortState abortState = AbortState.NONE;

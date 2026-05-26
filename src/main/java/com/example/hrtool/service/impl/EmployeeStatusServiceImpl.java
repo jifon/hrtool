@@ -243,7 +243,8 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
     private boolean isPersonalDataFilled(EmployeeProfile profile) {
         return notBlank(profile.getFirstName()) && notBlank(profile.getLastName()) && profile.getGender() != null &&
                 profile.getBirthDate() != null && notBlank(profile.getResidence()) && notBlank(profile.getStreet()) &&
-                notBlank(profile.getHouseNumber()) && notBlank(profile.getPostalCode()) && notBlank(profile.getPhonePrivate());
+                notBlank(profile.getHouseNumber()) && notBlank(profile.getPostalCode()) && notBlank(profile.getPhonePrivate()) &&
+                notBlank(profile.getNationality());
     }
 
     private boolean isCompanyDataFilled(EmployeeProfile profile) {
