@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Data
@@ -56,5 +57,8 @@ public class ContractInfo {
 
     @Column(nullable = false)
     private boolean contractSigned = false;
+
+    @Column(nullable = true)
+    private LocalDate stage2StartDate;
 
 }
