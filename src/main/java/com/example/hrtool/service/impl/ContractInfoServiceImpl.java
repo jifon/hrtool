@@ -123,6 +123,8 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         existing.setContractSent(dto.isContractSent());
         existing.setContractSigned(dto.isContractSigned());
 
+        existing.setStage2StartDate(dto.getStage2StartDate());
+
         return toDto(repository.save(existing));
     }
 
@@ -176,6 +178,7 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         dto.setBonusStage2(e.getBonusStage2());
         dto.setContractSent(e.isContractSent());
         dto.setContractSigned(e.isContractSigned());
+        dto.setStage2StartDate(e.getStage2StartDate());
 
         return dto;
     }
@@ -225,6 +228,8 @@ public class ContractInfoServiceImpl implements ContractInfoService {
         c.setBonusStage2(dto.getBonusStage2());
         c.setContractSent(dto.isContractSent());
         c.setContractSigned(dto.isContractSigned());
+        c.setStage2StartDate(dto.getStage2StartDate());
+
         return c;
     }
 }

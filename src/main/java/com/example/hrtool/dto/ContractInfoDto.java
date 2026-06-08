@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 public class ContractInfoDto {
@@ -33,4 +34,5 @@ public class ContractInfoDto {
     private BigDecimal bonusStage2;
     private boolean contractSent;
     private boolean contractSigned;
+    private LocalDate stage2StartDate;
 }

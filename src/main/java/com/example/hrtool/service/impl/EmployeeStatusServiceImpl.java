@@ -66,13 +66,10 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
 
         ProcessStep role = mapRoleToProcessStep(user.getRole());
 
-        // 1. ВСЕ сотрудники моей роли (не aborted)
         List<EmployeeProfile> all = profileRepository.findAllByProcessingAbortedFalse().stream()
                 .filter(emp -> emp.getActiveProcessSteps().contains(role))
                 .toList();
 
-        // 2. Получаем map: employeeId -> processedAt
-        // 2. Получаем ВСЕ обработанные записи пользователя
         List<UserProcessedEmployee> allProcessed =
                 userProcessedEmployeeRepo.findAllByUserId(userId);
 
@@ -84,24 +81,19 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                         (oldVal, newVal) -> newVal
                 ));
 
-        // 3. Сортировка
         List<EmployeeProfile> sorted = all.stream()
                 .sorted((a, b) -> {
                     LocalDateTime aTime = processedMap.get(a.getId());
                     LocalDateTime bTime = processedMap.get(b.getId());
 
-                    // оба есть → сортируем по времени
                     if (aTime != null && bTime != null) {
                         return bTime.compareTo(aTime); // DESC
                     }
 
-                    // только a есть → он выше
                     if (aTime != null) return -1;
 
-                    // только b есть → он выше
                     if (bTime != null) return 1;
 
-                    // никто не открывался → равны
                     return 0;
                 })
                 .limit(10)
@@ -233,7 +225,6 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
                         profile.getAbortConfirmedRoles().stream().map(Enum::name).collect(Collectors.toSet())
         );
 
-
         return dto;
     }
 
@@ -287,9 +278,8 @@ public class EmployeeStatusServiceImpl implements EmployeeStatusService {
             if (contract.getFixedSalaryStage2() == null) return false;
             if (hasVariable && contract.getVariableSalaryStage2() == null) return false;
             if (hasBonus && contract.getBonusStage2() == null) return false;
+            if (contract.getStage2StartDate() == null) return false;
         }
-
-
         return true;
     }
 
